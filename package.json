@@ -25,6 +25,7 @@
     "type": "module",
     "dependencies": {
         "@base-ui/react": "^1.10.0",
+        "@fontsource-variable/bricolage-grotesque": "^6.0.0",
         "@fontsource-variable/inter": "^6.0.0",
         "@hugeicons/core-free-icons": "^4.5.1",
         "@hugeicons/react": "^1.1.11",

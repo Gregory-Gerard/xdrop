@@ -40,7 +40,10 @@ function CardTitle({ className, children, ...props }: React.ComponentProps<'h2'>
     return (
         <h2
             data-slot="card-title"
-            className={cn('font-heading text-base font-semibold tracking-tight', className)}
+            className={cn(
+                'font-heading text-2xl leading-tight font-bold tracking-tighter md:text-3xl',
+                className,
+            )}
             {...props}
         >
             {children}

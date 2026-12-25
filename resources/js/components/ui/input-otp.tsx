@@ -1,12 +1,12 @@
 import { cn } from 'cn';
 import { OTPInput, OTPInputContext } from 'input-otp';
-import * as React from 'react';
+import { use, type ComponentProps } from 'react';
 
 function InputOTP({
     className,
     containerClassName,
     ...props
-}: React.ComponentProps<typeof OTPInput> & {
+}: ComponentProps<typeof OTPInput> & {
     containerClassName?: string;
 }) {
     return (
@@ -23,7 +23,7 @@ function InputOTP({
     );
 }
 
-function InputOTPGroup({ className, ...props }: React.ComponentProps<'div'>) {
+function InputOTPGroup({ className, ...props }: ComponentProps<'div'>) {
     return (
         <div
             data-slot="input-otp-group"
@@ -40,18 +40,18 @@ function InputOTPSlot({
     index,
     className,
     ...props
-}: React.ComponentProps<'div'> & {
+}: ComponentProps<'div'> & {
     index: number;
 }) {
-    const inputOTPContext = React.use(OTPInputContext);
+    const inputOTPContext = use(OTPInputContext);
     const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {};
 
     return (
-        <div
+        <InputOTPDigit
             data-slot="input-otp-slot"
             data-active={isActive}
             className={cn(
-                'relative flex size-7 items-center justify-center border-y border-r border-input bg-input/20 text-xs/relaxed transition-all outline-none first:rounded-l-md first:border-l last:rounded-r-md aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-2 data-[active=true]:ring-ring/30 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-[active=true]:aria-invalid:ring-destructive/40',
+                'relative border border-transparent outline-none empty:before:h-0.5 empty:before:w-3 empty:before:bg-slate-400 aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:bg-white data-[active=true]:ring-2 data-[active=true]:ring-ring/30 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 motion-safe:transition-all dark:bg-input/30 dark:data-[active=true]:aria-invalid:ring-destructive/40',
                 className,
             )}
             {...props}
@@ -59,11 +59,23 @@ function InputOTPSlot({
             {char}
             {hasFakeCaret && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />
+                    <div className="h-4 w-px bg-foreground duration-1000 motion-safe:animate-caret-blink" />
                 </div>
             )}
-        </div>
+        </InputOTPDigit>
     );
 }
 
-export { InputOTP as Root, InputOTPGroup as Group, InputOTPSlot as Slot };
+function InputOTPDigit({ className, ...props }: ComponentProps<'div'>) {
+    return (
+        <div
+            className={cn(
+                'grid h-17 w-[clamp(46px,14vw,56px)] place-items-center rounded-2xl bg-muted font-heading text-3xl leading-none font-bold tabular-nums',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+export { InputOTP as Root, InputOTPGroup as Group, InputOTPSlot as Slot, InputOTPDigit as Digit };
