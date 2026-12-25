@@ -1,33 +1,35 @@
 # Repository Guidelines
 
-## Project Structure
+## Laravel and Inertia
 
-xDrop is a Laravel app for sharing files and text through a four-digit code. Start in `routes/` for HTTP endpoints and `app/` for application logic.
+Trace requests from `routes/` through `app/` to typed page props in `resources/js/pages/`. Keep shared UI in `resources/js/components/`. Write UI copy in French.
 
-Laravel serves the Blade shell. Inertia maps responses to React pages in `resources/js/pages/` and passes data as typed props. Keep shared layouts and components in `resources/js/`, Tailwind styles in `resources/css/`, and static assets in `public/`.
+Use Inertia's `Link` or `router` for internal navigation, including links that open in a new tab. Use `useForm` for submissions and native links for downloads and external pages.
 
-Use Inertia's `Link` and `router` for internal navigation and `useForm` for submissions. Keep native links for downloads and external pages.
+## React Implementation and Review
 
-## Local Development and Builds
+Before implementing or reviewing React changes, apply [vercel-composition-patterns](.agents/skills/vercel-composition-patterns/SKILL.md).
 
-Follow the [README](README.md) for first-time setup. The commands below assume `alias sail='./vendor/bin/sail'`.
+1. **Check existing primitives.** Search `@/components/ui` first. Install missing primitives with the shadcn CLI, then customize them.
+2. **Compare callers.** Extract repeated behavior into one component. Let children supply content and Base UI's `render` control the element. For example, `CopyButton` accepts a label as children and `render={<Button variant="ghost" />}` for the link action.
+3. **Locate shared state.** Lift it to the nearest common parent. The code and link buttons share one `useClipboard()` instance so only the latest copy shows a check.
 
-Run `sail up -d --wait` to start Laravel and MySQL, then `sail npm run dev` for hot reload. Use `sail npm ci` after switching between host and container builds because Vite uses platform-specific binaries.
+### Tailwind
 
-Local storage supports signed downloads. To test S3, set `FILESYSTEM_DISK=s3` and configure `AWS_*` for a development bucket. Run `sail artisan schedule:work` to test automatic transfer cleanup.
+Write utilities directly in JSX or inline `cn` calls so Oxfmt can sort them. Prefer scale values like `font-bold`. For repeated markup, extract a component that merges `className` overrides with `cn`. Reserve class constants for private `cva` recipes behind explicit variants like `Transfer.Form` and `Transfer.Status`.
 
-## Coding Style and Naming
+### File Order
 
-Follow `.editorconfig` with UTF-8, LF, four spaces, and two spaces for YAML. Format PHP with `sail pint` and frontend code with `sail npm run format` (Oxfmt, double quotes for JSX attributes and single quotes for TypeScript strings). Use PascalCase for PHP classes and React components, camelCase for functions, and French for user-facing copy.
+Define the public component first, then its local components and helpers in call order. Leave a blank line before each effect, local function and final return. Use named imports and exports for hooks and utilities. Reserve namespaces for compound components like `Card.Root` and `Card.Title`.
 
-Reuse shadcn components through `@/components/ui`. Compose related parts as `Card.Root` and `Card.Title`. Use Base UI's `render` for polymorphism, `cva` for variants, and `cn` to merge Tailwind classes.
+## Development and Verification
 
-## Testing
+For setup, hot reload and pre-PR checks, follow the [Sail instructions](README.md#développement-avec-laravel-sail). After switching between host and container builds, run `./vendor/bin/sail npm ci` to refresh Vite's native binaries. Run `./vendor/bin/sail npm run build` before PHPUnit so Blade can load the Vite manifest.
 
-Run `sail pint --test`, `sail npm run typecheck`, `sail npm run lint` (Oxlint), and `sail npm run format:check` before submitting. Run `sail npm run build` before `sail test` so Blade can load the Vite manifest. PHPUnit uses in-memory SQLite. Run `sail test --testsuite=Feature` for HTTP tests alone.
+Put isolated PHPUnit tests in `tests/Unit/` and HTTP tests in `tests/Feature/`. Name tests after observable behavior, e.g. `test_unknown_code_returns_404`.
 
-Put isolated PHPUnit tests in `tests/Unit/` and request tests in `tests/Feature/`. Use names like `TransferTest.php` and `test_unknown_code_returns_404`. Coverage targets `app/` with no minimum threshold.
+For transfer UI changes, verify two round trips on mobile and desktop. Send multiple files with a message, then text alone. Retrieve each transfer and compare its contents with the original.
 
 ## Commits and Pull Requests
 
-Recent commits commonly use `feat:`, `fix:`, or `chore:` followed by a short summary. Describe the behavior change, link relevant issues, and include test results and screenshots for UI changes. Only pushing a new `v*` tag (e.g. `v1.2.3`) triggers production deployment after CI passes.
+Use Conventional Commits such as `feat:` or `fix:`. Describe behavior changes, link relevant issues and report check results. Include screenshots for UI changes. Pushing a new `v*` tag triggers production deployment after CI passes.
