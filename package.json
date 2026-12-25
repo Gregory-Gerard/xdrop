@@ -5,16 +5,15 @@
         "build": "vite build"
     },
     "devDependencies": {
-        "autoprefixer": "^10.2.6",
-        "axios": "^0.21",
-        "laravel-vite-plugin": "^0.6.0",
-        "lodash": "^4.17.19",
-        "postcss": "^8.3.5",
-        "tailwindcss": "^2.2.4",
-        "vite": "^3.0.2"
+        "@tailwindcss/forms": "^0.5.11",
+        "@tailwindcss/vite": "^4.3.5",
+        "axios": "^1.23.0",
+        "laravel-vite-plugin": "^3.2.2",
+        "tailwindcss": "^4.3.5",
+        "vite": "^8.4.6"
     },
     "dependencies": {
-        "@tailwindcss/forms": "^0.3.3",
-        "uuid": "^3.4.0"
-    }
+        "uuid": "^14.0.3"
+    },
+    "type": "module"
 }

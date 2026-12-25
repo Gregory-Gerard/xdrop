@@ -44,7 +44,7 @@
     </script>
 </head>
 <body class="grid md:place-items-center mx-4 h-screen font-serif text-sm text-white antialiased bg-gray-900">
-<main class="flex flex-col gap-4 my-4 w-full md:max-w-screen-sm">
+<main class="flex flex-col gap-4 my-4 w-full md:max-w-(--breakpoint-sm)">
     {{ $slot }}
 </main>
 

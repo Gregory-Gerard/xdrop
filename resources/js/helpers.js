@@ -19,13 +19,13 @@ export const banner = (content, type) => {
     document.querySelectorAll('.alert').forEach(el => el.remove());
 
     document.querySelector('main header').after(html(`
-        <div class="alert relative overflow-hidden shadow-md rounded py-2 px-4 ${background} text-white" id="alert-${uuid}">
+        <div class="alert relative overflow-hidden shadow-md rounded-sm py-2 px-4 ${background} text-white" id="alert-${uuid}">
             <div class="alert__progression absolute left-0 inset-y-0 transition-all bg-black opacity-20 z-0"></div>
 
             <div class="relative flex items-center justify-between w-full z-10">
                 <span>${content}</span>
 
-                <a href="#" class="alert__close transition transition-colors rounded-lg p-2 hover:bg-white hover:bg-opacity-10">
+                <a href="#" class="alert__close transition transition-colors rounded-lg p-2 hover:bg-white/10">
                     <svg xmlns="http://www.w3.org/2000/svg"
                          width="24"
                          height="24"

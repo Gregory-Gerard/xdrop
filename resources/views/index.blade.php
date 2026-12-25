@@ -10,7 +10,7 @@
         <h1 class="hidden">xDrop</h1>
     </header>
 
-    <div class="shadow-xl rounded text-black bg-white">
+    <div class="shadow-xl rounded-sm text-black bg-white">
         <div class="p-4">
             <input type="file" multiple id="files" class="hidden">
             <label for="files" class="group flex items-center py-16 font-semibold cursor-pointer">
@@ -34,7 +34,7 @@
         <hr class="text-gray-200">
         <div class="p-4">
             <label for="message" class="block mb-2 font-semibold">Entrez votre message</label>
-            <textarea id="message" class="block rounded border-gray-300 w-full text-xs" placeholder="Message optionnel (il est aussi possible de seulement transférer un message)"></textarea>
+            <textarea id="message" class="block rounded-sm border-gray-300 w-full text-xs" placeholder="Message optionnel (il est aussi possible de seulement transférer un message)"></textarea>
         </div>
         <div class="pb-4 px-4 text-center">
             <button id="send" class="block w-full btn-indigo umami--click--upload">Envoyer</button>
@@ -45,15 +45,15 @@
         </div>
     </div>
 
-    <div class="shadow-md rounded text-black bg-white">
+    <div class="shadow-md rounded-sm text-black bg-white">
         <form id="retrieve">
             <div class="p-4">
                 <label class="block mb-2 font-semibold">Vous avez un code de récupération ?</label>
                 <div class="grid grid-cols-4 gap-4">
-                    <input type="text" class="block rounded border-gray-300 text-center" maxlength="1" pattern="[0-9]*" inputmode="numeric" aria-label="Premier numéro">
-                    <input type="text" class="block rounded border-gray-300 text-center" maxlength="1" pattern="[0-9]*" inputmode="numeric" aria-label="Deuxième numéro">
-                    <input type="text" class="block rounded border-gray-300 text-center" maxlength="1" pattern="[0-9]*" inputmode="numeric" aria-label="Troisième numéro">
-                    <input type="text" class="block rounded border-gray-300 text-center" maxlength="1" pattern="[0-9]*" inputmode="numeric" aria-label="Quatrième numéro">
+                    <input type="text" class="block rounded-sm border-gray-300 text-center" maxlength="1" pattern="[0-9]*" inputmode="numeric" aria-label="Premier numéro">
+                    <input type="text" class="block rounded-sm border-gray-300 text-center" maxlength="1" pattern="[0-9]*" inputmode="numeric" aria-label="Deuxième numéro">
+                    <input type="text" class="block rounded-sm border-gray-300 text-center" maxlength="1" pattern="[0-9]*" inputmode="numeric" aria-label="Troisième numéro">
+                    <input type="text" class="block rounded-sm border-gray-300 text-center" maxlength="1" pattern="[0-9]*" inputmode="numeric" aria-label="Quatrième numéro">
                 </div>
             </div>
             <div class="pb-4 px-4">
