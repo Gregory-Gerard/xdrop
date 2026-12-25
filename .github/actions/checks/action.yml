@@ -1,0 +1,44 @@
+name: Project checks
+description: Validate Composer, check PHP style, build assets and run tests.
+runs:
+  using: composite
+  steps:
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.5'
+
+    - name: Get Composer Cache Directory
+      id: composer-cache
+      shell: bash
+      run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+    - name: Set up Composer caching
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-composer-
+
+    - name: Run composer install
+      shell: bash
+      run: |
+        composer validate --strict --no-check-publish
+        composer install --prefer-dist --no-progress
+        vendor/bin/pint --test
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+        cache: 'npm'
+
+    - name: Build assets and run tests
+      shell: bash
+      run: |
+        npm ci
+        npm run build
+        cp .env.example .env
+        php artisan key:generate
+        php artisan test
