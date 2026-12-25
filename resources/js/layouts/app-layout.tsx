@@ -16,12 +16,12 @@ export default function AppLayout({ home, children }: { home: string; children: 
                 <h1>
                     <Link
                         href={home}
-                        className="group flex items-center gap-2.5 rounded-lg font-heading text-3xl leading-none font-extrabold tracking-tighter text-white text-shadow-md focus-visible:outline-2 focus-visible:outline-white md:text-4xl"
+                        className="group flex items-center gap-2 rounded-lg font-heading text-2xl leading-none font-bold tracking-tight text-white text-shadow-[0_1px_3px_rgba(0,40,98,0.22)] focus-visible:outline-2 focus-visible:outline-white md:text-3xl"
                     >
                         <img
                             src={`${home}/logo.png`}
                             alt=""
-                            className="size-9 rounded-lg bg-white ring-2 ring-white/65 motion-safe:transition-transform motion-safe:duration-400 motion-safe:group-hover:-rotate-12 sm:size-10"
+                            className="size-12 drop-shadow-md motion-safe:transition-transform motion-safe:duration-400 motion-safe:group-hover:-rotate-12 md:size-14"
                         />
                         xDrop
                     </Link>
