@@ -4,7 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>xDrop</title>
+    <x-inertia::head>
+        <title>xDrop</title>
+    </x-inertia::head>
 
     <meta name="description" content="Transférez facilement des fichiers et récupérez les sur n'importe lequel de vos appareils avec un simple code. Simple, rapide, sans inscription et sans publicité !">
 
@@ -13,11 +15,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('/favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('/favicon-16x16.png') }}">
     <link rel="manifest" href="{{ asset('/site.webmanifest') }}">
-    <link rel="mask-icon" href="{{ asset('/safari-pinned-tab.svg') }}" color="#5bbad5">
+    <link rel="mask-icon" href="{{ asset('/safari-pinned-tab.svg') }}" color="#171717">
     <meta name="apple-mobile-web-app-title" content="xDrop">
     <meta name="application-name" content="xDrop">
-    <meta name="msapplication-TileColor" content="#111827">
-    <meta name="theme-color" content="#111827">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="theme-color" content="#ffffff">
 
     <!-- Facebook -->
     <meta property="og:type" content="website">
@@ -33,31 +35,11 @@
     <meta property="twitter:description" content="Transférez facilement des fichiers et récupérez les sur n'importe lequel de vos appareils avec un simple code. Simple, rapide, sans inscription et sans publicité !">
     <meta property="twitter:image" content="{{ asset('/card.jpg') }}">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Vite -->
-    @vite(['resources/css/app.css', 'resources/js/app.js', "resources/js/pages/{$page}.js"])
-    <script>
-        window.currentPageName = '{{ $page }}';
-    </script>
+    @viteReactRefresh
+    @vite(['resources/css/app.css', 'resources/js/app.tsx'])
 </head>
-<body class="grid md:place-items-center mx-4 h-screen font-serif text-sm text-white antialiased bg-gray-900">
-<main class="flex flex-col gap-4 my-4 w-full md:max-w-(--breakpoint-sm)">
-    {{ $slot }}
-</main>
-
-<script>
-    const root = "{{ url('/') }}";
-
-    const route = (url) => {
-        if(url.indexOf(root) === 0) url = url.substr(root.length);
-        if (url.indexOf('/') === 0) url = url.substr(1);
-
-        return `${root}/${url}`;
-    }
-</script>
+<body class="bg-muted/40 antialiased">
+    <x-inertia::app />
 
 @production
     <script async defer data-website-id="2927cb9d-7c65-40b9-8a7c-9548cb26e960" src="https://umami.gregory-gerard.dev:81/630abdb504d2a.js"></script>

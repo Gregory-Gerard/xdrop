@@ -1,22 +1,20 @@
 <?php
 
-use App\Http\Resources\TransferResource;
 use App\Models\Transfer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
-Route::get('/', function () {
-    return view('index');
-});
+Route::inertia('/', 'index')->name('home');
 
 Route::post('/upload', function (Request $request) {
     $request->validate([
         'files.*' => 'required_without:message|nullable|file',
         'message' => 'required_without:files|nullable|string',
     ], [
-        'files.*.required_without' => 'Fichier(s) ou message requis !',
-        'message.required_without' => 'Fichier(s) ou message requis !',
+        'required_without' => 'Ajoutez un fichier ou saisissez un message.',
+        'files.*.uploaded' => 'Échec de l’envoi du fichier. Réessayez.',
     ]);
 
     $otherTransfers = Transfer::all();
@@ -47,10 +45,12 @@ Route::post('/upload', function (Request $request) {
         $transfer->saveOrFail();
     }
 
-    return response()->json(['message' => $code]);
+    Inertia::flash('code', $code);
+
+    return to_route('home');
 })->middleware('throttle:5,1');
 
-Route::get('/retrieve/{code}', function (string $code, Request $request) {
+Route::get('/retrieve/{code}', function (string $code) {
     $transfer = Transfer::where('code', $code)->orderBy('type', 'desc');
 
     if (! $transfer->exists()) {
@@ -59,11 +59,13 @@ Route::get('/retrieve/{code}', function (string $code, Request $request) {
 
     $transfer = $transfer->get();
 
-    if ($request->ajax()) {
-        return TransferResource::collection($transfer);
-    }
-
-    return view('retrieve')->with('transfer', $transfer);
+    return Inertia::render('retrieve', [
+        'message' => $transfer->firstWhere('type', 'message')?->content,
+        'files' => $transfer->where('type', 'file')->values()->map(fn (Transfer $file) => [
+            'name' => $file->original_name,
+            'url' => url("retrieve/{$code}/download/{$file->id}"),
+        ]),
+    ]);
 })->middleware('throttle');
 
 Route::get('/retrieve/{code}/download/{id}', function (string $code, int $id) {

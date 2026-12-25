@@ -38,6 +38,9 @@ runs:
       shell: bash
       run: |
         npm ci
+        npm run typecheck
+        npm run lint
+        npm run format:check
         npm run build
         cp .env.example .env
         php artisan key:generate

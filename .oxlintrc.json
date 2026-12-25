@@ -1,0 +1,11 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y"],
+    "categories": { "correctness": "error" },
+    "rules": {
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+        "react/no-unstable-nested-components": "error",
+        "react/jsx-no-target-blank": "error"
+    }
+}

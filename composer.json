@@ -10,6 +10,7 @@
     "require": {
         "php": "^8.4.1",
         "guzzlehttp/guzzle": "^8.8",
+        "inertiajs/inertia-laravel": "^3.8",
         "laravel/framework": "^13.49",
         "laravel/tinker": "^3.2",
         "league/flysystem-aws-s3-v3": "^3.35"

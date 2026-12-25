@@ -38,4 +38,6 @@ composer install
 
 Ouvrez [xDrop](http://localhost:8000). Les fichiers restent sur le disque local. Sail limite les envois à 100 Mo par défaut. Pour tester la suppression automatique, lancez `./vendor/bin/sail artisan schedule:work`.
 
-Utilisez `./vendor/bin/sail npm run dev` pour le hot reload. Avant une PR, lancez `./vendor/bin/sail pint --test` et `./vendor/bin/sail test`. Arrêtez les conteneurs avec `./vendor/bin/sail down`.
+Utilisez `./vendor/bin/sail npm run dev` pour le hot reload de React. Inertia relie les routes Laravel aux pages React dans `resources/js/pages/`. Le front utilise TypeScript, Tailwind et shadcn avec Base UI (preset `b1D0eCA4`).
+
+Avant une PR, vérifiez le typage, le lint et le formatage avec `./vendor/bin/sail npm run typecheck`, `./vendor/bin/sail npm run lint` et `./vendor/bin/sail npm run format:check`. Côté PHP, lancez `./vendor/bin/sail pint --test` et `./vendor/bin/sail test`. Arrêtez les conteneurs avec `./vendor/bin/sail down`.
