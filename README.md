@@ -21,3 +21,21 @@ Une fois vos fichiers envoyés, grâce à un code à 4 chiffres généré, il es
 - Limite à 10 GB par envoi
 - Auto-suppression sous 1 heure (le but étant de se transférer des fichiers à soi-même ou encore dans l'open-space)
 - Et c'est tout. Vous envoyez des fichiers et vous les récupérez, facilement.
+
+## Développement avec Laravel Sail
+
+Sur un nouveau clone, avec Docker, Composer et PHP 8.4.1 minimum, lancez ces commandes.
+
+```sh
+cp .env.example .env
+composer install
+./vendor/bin/sail up -d --wait
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate
+./vendor/bin/sail npm ci
+./vendor/bin/sail npm run build
+```
+
+Ouvrez [xDrop](http://localhost:8000). Les fichiers restent sur le disque local. Sail limite les envois à 100 Mo par défaut. Pour tester la suppression automatique, lancez `./vendor/bin/sail artisan schedule:work`.
+
+Utilisez `./vendor/bin/sail npm run dev` pour le hot reload. Avant une PR, lancez `./vendor/bin/sail pint --test` et `./vendor/bin/sail test`. Arrêtez les conteneurs avec `./vendor/bin/sail down`.
