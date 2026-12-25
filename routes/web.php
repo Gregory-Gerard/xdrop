@@ -6,14 +6,22 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
-Route::inertia('/', 'index')->name('home');
+Route::get('/', fn () => Inertia::render('index', [
+    'maxFiles' => (int) ini_get('max_file_uploads'),
+]))->name('home');
 
 Route::post('/upload', function (Request $request) {
+    $fileCount = $request->integer('file_count');
     $request->validate([
+        'files' => $fileCount > 0
+            ? ['required', 'array', "size:{$fileCount}"]
+            : ['array'],
         'files.*' => 'required_without:message|nullable|file',
         'message' => 'required_without:files|nullable|string',
     ], [
         'required_without' => 'Ajoutez un fichier ou saisissez un message.',
+        'files.required' => 'Aucun fichier reçu. Réessayez.',
+        'files.size' => 'Certains fichiers sont manquants. Vérifiez votre sélection et réessayez.',
         'files.*.uploaded' => 'Échec de l’envoi du fichier. Réessayez.',
     ]);
 

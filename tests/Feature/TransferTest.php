@@ -99,6 +99,20 @@ class TransferTest extends TestCase
         $disk->assertDirectoryEmpty('files');
     }
 
+    public function test_incomplete_transfer_is_rejected_before_storage(): void
+    {
+        $disk = Storage::fake();
+
+        $this->from('/')->post('/upload', [
+            'file_count' => 2,
+            'files' => [UploadedFile::fake()->create('notes.txt')],
+            'message' => 'Deux documents',
+        ])->assertSessionHasErrors('files');
+
+        $this->assertDatabaseCount('transfers', 0);
+        $disk->assertDirectoryEmpty('files');
+    }
+
     public function test_empty_upload_is_rejected(): void
     {
         $this->from('/')->post('/upload')->assertRedirect('/')->assertSessionHasErrors('message');

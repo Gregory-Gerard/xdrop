@@ -26,6 +26,7 @@ export function UploadForm({ form }: { form: InertiaFormProps<UploadData> }) {
             return;
         }
 
+        form.transform((data) => ({ ...data, file_count: data.files.length }));
         form.post('upload', {
             showProgress: false,
             onSuccess: () => form.reset(),
