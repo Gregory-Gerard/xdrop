@@ -71,6 +71,7 @@ Route::get('/retrieve/{code}', function (string $code) {
         'message' => $transfer->firstWhere('type', 'message')?->content,
         'files' => $transfer->where('type', 'file')->values()->map(fn (Transfer $file) => [
             'name' => $file->original_name,
+            'size' => $file->size,
             'url' => url("retrieve/{$code}/download/{$file->id}"),
         ]),
     ]);

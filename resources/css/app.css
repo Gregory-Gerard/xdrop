@@ -6,6 +6,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@custom-variant picking (:where(.group\/picker:hover, .group\/picker:focus-visible, [data-dragging]) &);
+
+@theme {
+    --shadow-paper: inset 0 1.5px 1.5px #fff9, 0 2px 5px #12509a40;
+    --ease-spring: cubic-bezier(0.16, 1.5, 0.4, 1);
+}
+
 @theme inline {
     --font-heading: 'Bricolage Grotesque Variable', var(--font-sans);
     --font-sans: 'Inter Variable', sans-serif;

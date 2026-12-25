@@ -69,7 +69,7 @@ class TransferTest extends TestCase
         $this->get("/retrieve/{$code}", ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('retrieve')
-                ->where('files.0', ['name' => 'notes.txt', 'url' => url($download)])
+                ->where('files.0', ['name' => 'notes.txt', 'size' => 5, 'url' => url($download)])
                 ->where('message', null)
             )
             ->assertDontSee($transfer->content);

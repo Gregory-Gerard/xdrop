@@ -12,9 +12,6 @@ function Progress({ className, children, value, ...props }: ProgressPrimitive.Ro
             {...props}
         >
             {children}
-            <ProgressTrack>
-                <ProgressIndicator />
-            </ProgressTrack>
         </ProgressPrimitive.Root>
     );
 }
@@ -62,4 +59,10 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
     );
 }
 
-export { Progress as Root, ProgressLabel as Label, ProgressValue as Value };
+export {
+    Progress as Root,
+    ProgressTrack as Track,
+    ProgressIndicator as Indicator,
+    ProgressLabel as Label,
+    ProgressValue as Value,
+};

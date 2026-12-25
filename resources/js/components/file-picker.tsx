@@ -1,115 +1,153 @@
-import { Cancel01Icon, File01Icon, Image01Icon, MusicNote01Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { useEffect, useState } from 'react';
+import { Add01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
+import { cn } from 'cn';
+import {
+    createContext,
+    use,
+    useEffect,
+    useEffectEvent,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
 
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Folder } from '@/components/folder';
+import { Button, buttonVariants } from '@/components/ui/button';
 
-type FilePickerProps = {
-    files: File[];
-    onChange: (files: File[]) => void;
+type PickerProps = {
+    onFiles: (files: File[]) => void;
     disabled: boolean;
+    children: ReactNode;
 };
 
-export function FilePicker({ files, onChange, disabled }: FilePickerProps) {
+export function Root({ onFiles, children, disabled }: PickerProps) {
+    const input = useRef<HTMLInputElement>(null);
     const [dragging, setDragging] = useState(false);
 
+    const canPick = useEffectEvent(
+        () => !disabled && !document.querySelector('[role="dialog"][data-open]'),
+    );
+
+    const addFiles = useEffectEvent((event: Event, files?: FileList) => {
+        if (!files?.length) return;
+
+        event.preventDefault();
+        if (canPick()) onFiles(Array.from(files));
+    });
+
     useEffect(() => {
-        function onDragOver(event: DragEvent) {
-            if (!event.dataTransfer?.types.includes('Files')) return;
-            event.preventDefault();
-            setDragging(true);
-        }
-
-        function onDragLeave(event: DragEvent) {
-            if (!event.relatedTarget) setDragging(false);
-        }
-
-        function onDrop(event: DragEvent) {
-            event.preventDefault();
-            setDragging(false);
-            if (disabled || !event.dataTransfer?.files.length) return;
-            onChange(Array.from(event.dataTransfer.files));
-        }
-
-        function onPaste(event: ClipboardEvent) {
-            if (disabled || !event.clipboardData?.files.length) return;
-            event.preventDefault();
-            onChange(Array.from(event.clipboardData.files));
-        }
-
         const controller = new AbortController();
         const { signal } = controller;
-        window.addEventListener('dragover', onDragOver, { signal });
-        window.addEventListener('dragleave', onDragLeave, { signal });
-        window.addEventListener('drop', onDrop, { signal });
-        window.addEventListener('paste', onPaste, { signal });
+
+        window.addEventListener(
+            'dragover',
+            (event) => {
+                if (!event.dataTransfer?.types.includes('Files')) return;
+
+                event.preventDefault();
+                setDragging(canPick());
+            },
+            { signal },
+        );
+
+        window.addEventListener(
+            'dragleave',
+            (event) => {
+                if (!event.relatedTarget) setDragging(false);
+            },
+            { signal },
+        );
+
+        window.addEventListener(
+            'drop',
+            (event) => {
+                setDragging(false);
+                addFiles(event, event.dataTransfer?.files);
+            },
+            { signal },
+        );
+
+        window.addEventListener('paste', (event) => addFiles(event, event.clipboardData?.files), {
+            signal,
+        });
+
         return () => controller.abort();
-    }, [disabled, onChange]);
+    }, []);
 
     return (
-        <div className="space-y-2">
+        <PickerContext value={{ open: () => input.current?.click(), dragging }}>
             <input
-                id="files"
+                ref={input}
+                hidden
                 type="file"
                 multiple
-                hidden
-                disabled={disabled}
                 onChange={(event) => {
-                    onChange(Array.from(event.currentTarget.files!));
+                    const files = event.currentTarget.files;
+
+                    if (files?.length) onFiles(Array.from(files));
                     event.currentTarget.value = '';
                 }}
             />
-            <Button
-                variant="outline"
-                nativeButton={false}
-                render={<label htmlFor="files" aria-labelledby="file-action" />}
-                disabled={disabled}
-                className={cn(
-                    'h-40 w-full cursor-pointer flex-col gap-1 border-dashed border-foreground/25 bg-muted/25 text-sm',
-                    dragging && 'border-foreground bg-muted',
-                )}
-            >
-                <span aria-hidden className="mb-3 flex items-end text-muted-foreground">
-                    <HugeiconsIcon
-                        icon={Image01Icon}
-                        className="size-9 -rotate-12 rounded-md border bg-background p-2 shadow-xs"
-                    />
-                    <HugeiconsIcon
-                        icon={File01Icon}
-                        className="z-10 -mx-2 size-11 -translate-y-1 rounded-md border bg-background p-2.5 text-foreground shadow-sm"
-                    />
-                    <HugeiconsIcon
-                        icon={MusicNote01Icon}
-                        className="size-9 rotate-12 rounded-md border bg-background p-2 shadow-xs"
-                    />
-                </span>
-                <span id="file-action">
-                    {dragging ? 'Déposez vos fichiers ici' : 'Ajoutez vos fichiers'}
-                </span>
-                <span className="text-xs font-normal text-muted-foreground">
-                    Glissez-déposez ou collez · 10 Go max.
-                </span>
-            </Button>
-            {files.length > 0 && (
-                <ul className="divide-y">
-                    {files.map((file, index) => (
-                        <li key={index} className="flex items-center gap-2 py-1">
-                            <HugeiconsIcon icon={File01Icon} size={16} />
-                            <span className="flex-1 truncate">{file.name}</span>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label={`Retirer ${file.name}`}
-                                disabled={disabled}
-                                onClick={() => onChange(files.filter((_, i) => i !== index))}
-                            >
-                                <HugeiconsIcon icon={Cancel01Icon} />
-                            </Button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
+            <div data-dragging={dragging || undefined}>{children}</div>
+        </PickerContext>
     );
 }
+
+export function DropZone({ maxFiles }: { maxFiles: number }) {
+    return (
+        <Trigger
+            className="group/picker h-auto w-full flex-col gap-0 p-0 pt-11 text-foreground hover:bg-transparent md:pt-14"
+            label="Choisir des fichiers"
+        >
+            <Folder />
+            <strong className="font-heading text-2xl leading-tight font-bold tracking-tighter md:text-3xl">
+                <DropHint>Déposez vos fichiers</DropHint>
+            </strong>
+            <span className="mt-2 mb-7 text-sm tracking-tight text-muted-foreground">
+                Jusqu’à {maxFiles} fichiers · Disponibles 1 h
+            </span>
+            <span
+                className={cn(
+                    buttonVariants({ size: 'xl' }),
+                    'group-hover/picker:shadow-lg group-hover/picker:shadow-primary/20 motion-safe:group-hover/picker:-translate-y-0.5',
+                )}
+            >
+                <Icon icon={Add01Icon} className="size-5" />
+                Choisir des fichiers
+            </span>
+        </Trigger>
+    );
+}
+
+export function Trigger({
+    children,
+    className,
+    label,
+}: {
+    children: ReactNode;
+    className: string;
+    label: string;
+}) {
+    const { open } = use(PickerContext)!;
+
+    return (
+        <Button
+            variant="ghost"
+            size="lg"
+            type="button"
+            className={className}
+            aria-label={label}
+            onClick={open}
+        >
+            {children}
+        </Button>
+    );
+}
+
+export function DropHint({ children }: { children: ReactNode }) {
+    const { dragging } = use(PickerContext)!;
+
+    return dragging ? 'Relâchez pour ajouter' : children;
+}
+
+const PickerContext = createContext<{ open: () => void; dragging: boolean } | null>(null);

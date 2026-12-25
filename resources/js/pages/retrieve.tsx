@@ -1,51 +1,65 @@
 import { ArrowLeft02Icon, Download01Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { Link } from '@inertiajs/react';
 
-import { buttonVariants } from '@/components/ui/button';
+import { CopyButton } from '@/components/copy-button';
+import * as Transfer from '@/components/transfer';
+import * as Alert from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import * as Card from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import { useClipboard } from '@/hooks/use-clipboard';
 
 type RetrieveProps = {
     home: string;
     message: string | null;
-    files: { name: string; url: string }[];
+    files: (Transfer.Attachment & { url: string })[];
 };
 
 export default function Retrieve({ message, files, home }: RetrieveProps) {
+    const clipboard = useClipboard();
+
     return (
-        <Card.Root>
-            <Card.Header>
-                <Card.Title>Contenu du transfert</Card.Title>
-            </Card.Header>
-            <Card.Content className="space-y-4">
-                {message && (
-                    <pre className="rounded-md border bg-muted/40 p-3 font-sans text-sm wrap-anywhere whitespace-pre-wrap select-all">
-                        {message}
-                    </pre>
-                )}
+        <Transfer.Status>
+            <Card.Title>Transfert reçu</Card.Title>
+            <Transfer.Contents message={message} files={files}>
                 {files.map((file) => (
-                    <a
-                        key={file.url}
-                        href={file.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={cn(
-                            buttonVariants({ variant: 'outline', size: 'lg' }),
-                            'w-full justify-between',
-                        )}
-                    >
-                        <span className="truncate">{file.name}</span>
-                        <HugeiconsIcon icon={Download01Icon} />
-                    </a>
+                    <Transfer.Item key={file.url} file={file}>
+                        <Button
+                            nativeButton={false}
+                            render={
+                                <a
+                                    href={file.url}
+                                    aria-label={'Télécharger ' + file.name}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    download={file.name}
+                                />
+                            }
+                            size="icon-lg"
+                            variant="secondary"
+                            className="size-10 rounded-full text-primary hover:bg-blue-100"
+                        >
+                            <Icon icon={Download01Icon} className="size-5" />
+                        </Button>
+                    </Transfer.Item>
                 ))}
-            </Card.Content>
-            <Card.Footer>
-                <Link href={home} className={buttonVariants({ variant: 'ghost' })}>
-                    <HugeiconsIcon icon={ArrowLeft02Icon} />
-                    Retour à l’accueil
-                </Link>
-            </Card.Footer>
-        </Card.Root>
+            </Transfer.Contents>
+            {clipboard.error && <Alert.Root variant="destructive">{clipboard.error}</Alert.Root>}
+            {message && (
+                <CopyButton clipboard={clipboard} text={message} copiedLabel="Message copié">
+                    Copier le message
+                </CopyButton>
+            )}
+            <Button
+                nativeButton={false}
+                className="self-center"
+                render={<Link href={home} />}
+                variant="ghost"
+                size="lg"
+            >
+                <Icon icon={ArrowLeft02Icon} />
+                Retour à l’accueil
+            </Button>
+        </Transfer.Status>
     );
 }
