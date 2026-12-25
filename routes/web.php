@@ -37,7 +37,7 @@ Route::post('/upload', function (Request $request) {
         }
     }
 
-    if ($request->has('message') && $request->input('message')) {
+    if ($request->filled('message')) {
         $transfer = new Transfer;
         $transfer->type = 'message';
         $transfer->content = $request->input('message');
