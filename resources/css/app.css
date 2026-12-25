@@ -11,6 +11,133 @@
 @theme {
     --shadow-paper: inset 0 1.5px 1.5px #fff9, 0 2px 5px #12509a40;
     --ease-spring: cubic-bezier(0.16, 1.5, 0.4, 1);
+    --animate-drift: drift 38s ease-in-out infinite alternate;
+    --animate-wind: wind 8s ease-in-out infinite;
+    --animate-trail: trail 4s linear infinite;
+    --animate-soar: soar 6s ease-in-out infinite;
+    --animate-launch: launch 3.4s ease-in-out, soar 6s ease-in-out 3.4s infinite;
+    --animate-glide: glide 48s linear -19s infinite;
+    --animate-bank: bank 8s ease-in-out infinite alternate;
+    --animate-near-beat: near-beat 6s ease-in-out infinite;
+    --animate-far-beat: far-beat 6s ease-in-out infinite;
+
+    @keyframes drift {
+        to {
+            transform: translateX(-1.6%);
+        }
+    }
+
+    @keyframes wind {
+        0%,
+        100% {
+            transform: rotate(-2deg);
+        }
+        40% {
+            transform: rotate(3deg);
+        }
+        65% {
+            transform: rotate(0.4deg);
+        }
+        78% {
+            transform: rotate(1.5deg);
+        }
+    }
+
+    @keyframes trail {
+        to {
+            stroke-dashoffset: -90;
+        }
+    }
+
+    @keyframes soar {
+        0%,
+        100% {
+            transform: rotate(-3deg) translateY(-4px);
+        }
+        50% {
+            transform: rotate(4deg) translateY(5px);
+        }
+    }
+
+    @keyframes launch {
+        12% {
+            transform: translate(-12px, 12px) rotate(12deg);
+        }
+        43% {
+            transform: translate(820px, -360px) rotate(-17deg) scale(0.5);
+            opacity: 1;
+        }
+        44%,
+        52% {
+            opacity: 0;
+        }
+        53% {
+            transform: translate(-540px, 205px) rotate(6deg) scale(0.3);
+            opacity: 0;
+        }
+        76% {
+            transform: translate(-180px, 71px) rotate(12deg) scale(0.74);
+            opacity: 1;
+        }
+    }
+
+    @keyframes glide {
+        0% {
+            transform: translate(-24vw, 14vh) scale(0.6);
+        }
+        35% {
+            transform: translate(25vw, -2vh) scale(0.85);
+        }
+        65% {
+            transform: translate(67vw, -11vh);
+        }
+        100% {
+            transform: translate(114vw, 9vh) scale(0.54);
+        }
+    }
+
+    @keyframes bank {
+        from {
+            transform: rotate(-9deg) translateY(-10px);
+        }
+        to {
+            transform: rotate(12deg) translateY(5px);
+        }
+    }
+
+    @keyframes near-beat {
+        0%,
+        14%,
+        28%,
+        100% {
+            d: path('M63 34 Q45 10 34 14 Q18 18 1 16 Q12 23 34 21 Q42 20 52 36Z');
+        }
+        7%,
+        21% {
+            d: path('M63 34 Q45 28 34 35 Q18 44 12 57 Q24 49 37 43 Q46 39 52 36Z');
+        }
+        43%,
+        85% {
+            d: path('M63 34 Q44 18 33 21 Q15 22 1 17 Q14 27 33 28 Q42 27 52 36Z');
+        }
+    }
+
+    @keyframes far-beat {
+        0%,
+        14%,
+        28%,
+        100% {
+            d: path('M56 33 Q77 8 85 12 Q101 18 119 13 Q109 22 86 19 Q80 19 64 36Z');
+        }
+        7%,
+        21% {
+            d: path('M56 33 Q77 25 86 31 Q103 36 114 51 Q97 41 85 38 Q80 35 64 36Z');
+        }
+        43%,
+        85% {
+            d: path('M56 33 Q77 15 85 18 Q101 22 119 15 Q107 26 86 25 Q78 25 64 36Z');
+        }
+    }
 }
 
 @theme inline {
