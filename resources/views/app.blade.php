@@ -19,7 +19,7 @@
     <meta name="apple-mobile-web-app-title" content="xDrop">
     <meta name="application-name" content="xDrop">
     <meta name="msapplication-TileColor" content="#ffffff">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#34b7ec">
 
     <!-- Facebook -->
     <meta property="og:type" content="website">
@@ -38,7 +38,7 @@
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
 </head>
-<body class="bg-muted/40 antialiased">
+<body class="bg-muted antialiased">
     <x-inertia::app />
 
 @production

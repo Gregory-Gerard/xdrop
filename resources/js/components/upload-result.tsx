@@ -27,7 +27,7 @@ export function UploadResult({
     const clipboard = useClipboard();
 
     return (
-        <Transfer.Status data-sent="" aria-live="polite">
+        <Transfer.Status aria-live="polite">
             <Icon className="mx-auto text-primary" icon={CheckmarkCircle01Icon} size={48} />
             <div>
                 <Card.Title>Transfert prêt</Card.Title>

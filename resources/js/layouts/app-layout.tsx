@@ -10,8 +10,7 @@ import * as Dialog from '@/components/ui/dialog';
 
 export default function AppLayout({ home, children }: { home: string; children: ReactNode }) {
     return (
-        <main className="group/scene relative isolate flex min-h-svh items-center justify-center px-4 pt-32 pb-18 text-sm md:justify-start md:pt-28 md:pb-24 md:pl-[clamp(36px,10vw,220px)] [@media(max-height:700px)]:pt-24 [@media(max-height:700px)]:pb-7 [@media(max-height:800px)]:has-data-panel:pt-24 [@media(max-height:800px)]:has-data-panel:pb-7">
-            <Landscape />
+        <main className="relative isolate flex min-h-svh items-center justify-center px-4 pt-32 pb-18 text-sm md:justify-start md:pt-28 md:pb-24 md:pl-[clamp(36px,10vw,220px)] [@media(max-height:700px)]:pt-24 [@media(max-height:700px)]:pb-7 [@media(max-height:800px)]:has-data-panel:pt-24 [@media(max-height:800px)]:has-data-panel:pb-7">
             <header className="absolute inset-x-5 top-5 flex items-center justify-between sm:inset-x-[4vw] sm:top-[4vh]">
                 <h1>
                     <Link
@@ -28,9 +27,11 @@ export default function AppLayout({ home, children }: { home: string; children: 
                 </h1>
                 <Help />
             </header>
-            <Card.Root className="block w-full max-w-96 min-w-0 rounded-4xl bg-transparent bg-linear-165 from-white to-white/95 p-3.5 text-sm shadow-[0_24px_70px_-12px_#1233615c,0_2px_6px_#0a214319] ring-white/85 backdrop-blur-lg has-data-dragging:shadow-2xl has-data-dragging:ring-5 has-data-dragging:shadow-primary/60 has-data-dragging:ring-white/70 motion-safe:transition motion-safe:duration-300 motion-safe:has-data-dragging:scale-102 md:max-w-104 md:p-5">
-                {children}
-            </Card.Root>
+            <Landscape>
+                <Card.Root className="block w-full max-w-96 min-w-0 rounded-4xl bg-transparent bg-linear-165 from-white to-white/95 p-3.5 text-sm shadow-[0_24px_70px_-12px_#1233615c,0_2px_6px_#0a214319] ring-white/85 backdrop-blur-lg has-data-dragging:shadow-2xl has-data-dragging:ring-5 has-data-dragging:shadow-primary/60 has-data-dragging:ring-white/70 motion-safe:transition motion-safe:duration-300 motion-safe:has-data-dragging:scale-102 md:max-w-104 md:p-5">
+                    {children}
+                </Card.Root>
+            </Landscape>
         </main>
     );
 }

@@ -4,6 +4,7 @@ import { router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 import * as FilePicker from '@/components/file-picker';
+import { useLandscape } from '@/components/landscape';
 import { RetrieveForm } from '@/components/retrieve-form';
 import { Button } from '@/components/ui/button';
 import * as Tabs from '@/components/ui/tabs';
@@ -11,11 +12,13 @@ import { UploadForm, type UploadData } from '@/components/upload-form';
 import { UploadResult } from '@/components/upload-result';
 
 export default function Index({ maxFiles }: { maxFiles: number }) {
+    const landscape = useLandscape();
     const { code } = usePage().flash;
     const upload = useForm<UploadData>(() => ({ files: [], message: '' }));
     const [editing, setEditing] = useState(false);
 
     function reset() {
+        landscape.reset();
         upload.resetAndClearErrors();
         setEditing(false);
 

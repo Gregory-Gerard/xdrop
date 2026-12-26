@@ -12,6 +12,7 @@ import {
 } from 'react';
 
 import { Folder } from '@/components/folder';
+import { useLandscape } from '@/components/landscape';
 import { Button, buttonVariants } from '@/components/ui/button';
 
 type PickerProps = {
@@ -23,6 +24,7 @@ type PickerProps = {
 export function Root({ onFiles, children, disabled }: PickerProps) {
     const input = useRef<HTMLInputElement>(null);
     const [dragging, setDragging] = useState(false);
+    const landscape = useLandscape();
 
     const canPick = useEffectEvent(
         () => !disabled && !document.querySelector('[role="dialog"][data-open]'),
@@ -32,8 +34,19 @@ export function Root({ onFiles, children, disabled }: PickerProps) {
         if (!files?.length) return;
 
         event.preventDefault();
-        if (canPick()) onFiles(Array.from(files));
+        if (!canPick()) return;
+
+        if (event.type === 'drop') landscape.drop();
+        onFiles(Array.from(files));
     });
+
+    useEffect(() => {
+        if (!dragging) return;
+
+        landscape.startDrag();
+
+        return landscape.endDrag;
+    }, [dragging, landscape]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -57,6 +70,9 @@ export function Root({ onFiles, children, disabled }: PickerProps) {
             },
             { signal },
         );
+
+        window.addEventListener('dragend', () => setDragging(false), { signal });
+        window.addEventListener('blur', () => setDragging(false), { signal });
 
         window.addEventListener(
             'drop',
@@ -84,7 +100,10 @@ export function Root({ onFiles, children, disabled }: PickerProps) {
                 onChange={(event) => {
                     const files = event.currentTarget.files;
 
-                    if (files?.length) onFiles(Array.from(files));
+                    if (!files?.length) return;
+
+                    landscape.drop();
+                    onFiles(Array.from(files));
                     event.currentTarget.value = '';
                 }}
             />

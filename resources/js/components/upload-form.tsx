@@ -4,6 +4,7 @@ import type { InertiaFormProps } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 
 import * as FilePicker from '@/components/file-picker';
+import { useLandscape } from '@/components/landscape';
 import * as Transfer from '@/components/transfer';
 import * as Alert from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ export function UploadForm({
     onReset: () => void;
     maxFiles: number;
 }) {
+    const landscape = useLandscape();
     const { files, message } = form.data;
     const excessFiles = files.length - maxFiles;
     const error =
@@ -38,7 +40,11 @@ export function UploadForm({
 
         form.post('upload', {
             showProgress: false,
+            onStart: landscape.send,
+            onCancel: landscape.reset,
+            onError: landscape.reset,
             onHttpException({ status }) {
+                landscape.reset();
                 if (status === 413) form.setError('files', 'Le transfert est trop volumineux.');
                 else if (status === 429)
                     form.setError('message', 'Vous avez atteint la limite de 5 envois par minute.');
@@ -47,6 +53,7 @@ export function UploadForm({
                 return false;
             },
             onNetworkError() {
+                landscape.reset();
                 form.setError('message', uploadError);
 
                 return false;
