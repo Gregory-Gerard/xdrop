@@ -1,4 +1,3 @@
-import { useMediaQuery } from '@base-ui/react/unstable-use-media-query';
 import { cn } from 'cn';
 import {
     createContext,
@@ -18,13 +17,16 @@ type Playback = { scene: Scene; id: number };
 
 const stillImage = '/images/coast-still.webp';
 
-export function Landscape({ children }: { children: ReactNode }) {
+export function Landscape({ enabled, children }: { enabled: boolean; children: ReactNode }) {
     preload(stillImage, { as: 'image', fetchPriority: 'high' });
 
     const image = useRef<HTMLImageElement>(null);
     const [imageReady, setImageReady] = useState(false);
-    const motionAllowed = useMediaQuery('(prefers-reduced-motion: no-preference)', { noSsr: true });
     const { requested, controls } = usePlayback();
+
+    useEffect(() => {
+        if (!enabled && requested.scene !== 'idle') controls.reset();
+    }, [enabled, requested.scene, controls]);
 
     useEffect(() => {
         function markImageReady() {
@@ -46,7 +48,7 @@ export function Landscape({ children }: { children: ReactNode }) {
                 aria-hidden="true"
             >
                 <img ref={image} src={stillImage} alt="" fetchPriority="high" />
-                {motionAllowed && imageReady && <Player requested={requested} />}
+                {enabled && imageReady && <Player requested={requested} />}
             </div>
             {children}
         </LandscapeContext>
