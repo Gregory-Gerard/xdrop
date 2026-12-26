@@ -8,7 +8,19 @@
         <title>xDrop</title>
     </x-inertia::head>
 
-    <meta name="description" content="Transférez facilement des fichiers et récupérez les sur n'importe lequel de vos appareils avec un simple code. Simple, rapide, sans inscription et sans publicité !">
+    @php
+        if ($page['component'] === 'retrieve') {
+            $description = 'Récupérez votre transfert sans inscription.';
+            $image = asset('images/social-transfer.jpg');
+            $imageAlt = 'Un transfert vous attend.';
+        } else {
+            $description = 'Partagez vos fichiers et messages avec un code à 4 chiffres, sans inscription ni publicité.';
+            $image = asset('images/social-home.jpg');
+            $imageAlt = 'Partagez vos fichiers en 4 chiffres.';
+        }
+    @endphp
+
+    <meta name="description" content="{{ $description }}">
 
     <!-- Favicon -->
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('/apple-touch-icon.png') }}">
@@ -21,19 +33,23 @@
     <meta name="msapplication-TileColor" content="#ffffff">
     <meta name="theme-color" content="#34b7ec">
 
-    <!-- Facebook -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://xdrop.gregory-gerard.dev/">
+    <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="xDrop">
-    <meta property="og:description" content="Transférez facilement des fichiers et récupérez les sur n'importe lequel de vos appareils avec un simple code. Simple, rapide, sans inscription et sans publicité !">
-    <meta property="og:image" content="{{ asset('/card.jpg') }}">
+    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:image" content="{{ $image }}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ $imageAlt }}">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://xdrop.gregory-gerard.dev/">
-    <meta property="twitter:title" content="xDrop">
-    <meta property="twitter:description" content="Transférez facilement des fichiers et récupérez les sur n'importe lequel de vos appareils avec un simple code. Simple, rapide, sans inscription et sans publicité !">
-    <meta property="twitter:image" content="{{ asset('/card.jpg') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="xDrop">
+    <meta name="twitter:description" content="{{ $description }}">
+    <meta name="twitter:image" content="{{ $image }}">
+    <meta name="twitter:image:alt" content="{{ $imageAlt }}">
 
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
