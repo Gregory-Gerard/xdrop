@@ -68,11 +68,11 @@ jobs:
           script: |
             set -e
             cd ${{ secrets.DEPLOY_PATH }}
-            php artisan config:cache
-            php artisan route:cache
-            php artisan view:cache
-            php artisan storage:link
-            php artisan migrate --force
+            php8.5 artisan config:cache
+            php8.5 artisan route:cache
+            php8.5 artisan view:cache
+            php8.5 artisan storage:link
+            php8.5 artisan migrate --force
             chown -R www-data:www-data .
             find . -type f -exec chmod 644 -- {} +
             find . -type d -exec chmod 755 -- {} +
