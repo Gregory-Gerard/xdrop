@@ -1,3 +1,4 @@
+import { useRender } from '@base-ui/react/use-render';
 import { cn } from 'cn';
 import {
     createContext,
@@ -10,16 +11,11 @@ import {
     type ComponentProps,
     type ReactNode,
 } from 'react';
-import { preload } from 'react-dom';
 
 type Scene = 'idle' | 'drag' | 'drop' | 'send';
 type Playback = { scene: Scene; id: number };
 
-const stillImage = '/images/coast-still.webp';
-
 export function Landscape({ enabled, children }: { enabled: boolean; children: ReactNode }) {
-    preload(stillImage, { as: 'image', fetchPriority: 'high' });
-
     const image = useRef<HTMLImageElement>(null);
     const [imageReady, setImageReady] = useState(false);
     const { requested, controls } = usePlayback();
@@ -44,10 +40,22 @@ export function Landscape({ enabled, children }: { enabled: boolean; children: R
     return (
         <LandscapeContext value={controls}>
             <div
-                className="pointer-events-none fixed inset-0 -z-10 overflow-clip *:absolute *:inset-0 *:size-full *:object-cover *:object-[72%_center] md:*:object-[68%_center]"
+                className="pointer-events-none fixed inset-0 -z-10 overflow-clip"
                 aria-hidden="true"
             >
-                <img ref={image} src={stillImage} alt="" fetchPriority="high" />
+                <picture>
+                    <source srcSet="/images/coast-still.avif" type="image/avif" />
+                    <LandscapeLayer
+                        render={
+                            <img
+                                ref={image}
+                                src="/images/coast-still.webp"
+                                alt=""
+                                fetchPriority="high"
+                            />
+                        }
+                    />
+                </picture>
                 {enabled && imageReady && <Player requested={requested} />}
             </div>
             {children}
@@ -77,6 +85,27 @@ function nextPlayback(current: Playback, event: Scene | 'leave'): Playback {
     if (event === 'idle' && current.scene === 'idle') return current;
 
     return { scene: event === 'leave' ? 'idle' : event, id: current.id + 1 };
+}
+
+function LandscapeLayer({
+    render,
+    className,
+    children,
+}: {
+    render: useRender.RenderProp;
+    className?: string;
+    children?: ReactNode;
+}) {
+    return useRender({
+        render,
+        props: {
+            className: cn(
+                'absolute inset-0 size-full object-cover object-[72%_center] md:object-[68%_center]',
+                className,
+            ),
+            children,
+        },
+    });
 }
 
 function Player({ requested }: { requested: Playback }) {
@@ -187,31 +216,37 @@ function Clip({ scene, transition, onVisible, className, ...props }: ClipProps) 
         onVisible();
     }
 
+    function startTransition(video: HTMLVideoElement) {
+        if (phase !== 'loading') return;
+
+        video.requestVideoFrameCallback(() => {
+            if (transition === 'mask') reveal();
+            else setPhase('fading');
+        });
+    }
+
     return (
-        <video
-            autoPlay
-            muted
-            playsInline
-            loop={scene === 'idle'}
+        <LandscapeLayer
+            render={
+                <video
+                    autoPlay
+                    muted
+                    playsInline
+                    loop={scene === 'idle'}
+                    onPlaying={(event) => startTransition(event.currentTarget)}
+                    onAnimationEnd={reveal}
+                    {...props}
+                />
+            }
             className={cn(
                 phase === 'loading' && 'opacity-0',
                 phase === 'fading' && 'animate-in duration-300 fade-in',
                 className,
             )}
-            onPlaying={({ currentTarget: video }) => {
-                if (phase !== 'loading') return;
-
-                video.requestVideoFrameCallback(() => {
-                    if (transition === 'mask') reveal();
-                    else setPhase('fading');
-                });
-            }}
-            onAnimationEnd={reveal}
-            {...props}
         >
             <source src={`/videos/av1/${scene}.mp4`} type="video/mp4; codecs=av01.0.13M.08" />
             <source src={`/videos/${scene}.mp4`} type="video/mp4" />
-        </video>
+        </LandscapeLayer>
     );
 }
 
