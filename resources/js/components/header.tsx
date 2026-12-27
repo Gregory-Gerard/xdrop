@@ -44,9 +44,9 @@ function Help() {
                 className="space-y-4 text-sm leading-relaxed text-foreground"
             >
                 <p>
-                    Déposez, collez ou sélectionnez vos fichiers. Ajoutez un message si vous le
-                    souhaitez, puis cliquez sur « Envoyer ». Vous pouvez aussi envoyer du texte
-                    seul.
+                    Déposez ou sélectionnez vos fichiers et dossiers. Chaque dossier est envoyé au
+                    format ZIP. Vous pouvez aussi coller des fichiers ou écrire un message, seul ou
+                    avec des fichiers. Cliquez ensuite sur « Envoyer ».
                 </p>
                 <p>
                     Partagez le lien ou le code à 6 caractères. Sur l’autre appareil, ouvrez «

@@ -1,4 +1,4 @@
-import { Add01Icon, Cancel01Icon, Sent02Icon } from '@hugeicons/core-free-icons';
+import { Cancel01Icon, Sent02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import type { InertiaFormProps } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
@@ -27,10 +27,7 @@ export function UploadForm({
     const landscape = useLandscape();
     const { files, message } = form.data;
     const excessFiles = files.length - maxFiles;
-    const error =
-        excessFiles > 0
-            ? `Vous pouvez envoyer jusqu’à ${maxFiles} fichiers. Retirez-en ${excessFiles}.`
-            : Object.values(form.errors)[0];
+    const error = Object.values(form.errors)[0];
 
     function submit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -108,13 +105,7 @@ export function UploadForm({
                         )}
                     </p>
                 </div>
-                <FilePicker.Trigger
-                    className="gap-1 rounded-xl bg-muted px-3 font-semibold text-primary hover:bg-blue-100"
-                    label="Ajouter des fichiers"
-                >
-                    <Icon icon={Add01Icon} size={18} />
-                    Ajouter
-                </FilePicker.Trigger>
+                <FilePicker.AddButton />
             </div>
             {files.length > 0 && (
                 <Transfer.List>
@@ -161,6 +152,11 @@ export function UploadForm({
                 />
             </div>
             {error && <Alert.Root variant="destructive">{error}</Alert.Root>}
+            {excessFiles > 0 && (
+                <Alert.Root variant="destructive">
+                    Vous pouvez envoyer jusqu’à {maxFiles} fichiers. Retirez-en {excessFiles}.
+                </Alert.Root>
+            )}
             <Button
                 type="submit"
                 size="xl"

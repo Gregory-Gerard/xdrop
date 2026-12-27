@@ -9,10 +9,9 @@ Application de transfert de fichiers (ou de texte), rapide, simple, sans inscrip
 
 ## Comment ça marche ?
 
-Il suffit d'envoyer des fichiers :
-- en cliquant sur ajoutez vos fichiers,
-- en glissant des fichiers sur la fenêtre de xDrop,
-- en collant des fichiers (des screenshots par exemple, avec `ctrl+v`)
+Cliquez sur « Choisir des fichiers » ou ouvrez le menu à droite du bouton pour ajouter un dossier. Vous pouvez aussi déposer des fichiers et des dossiers dans la fenêtre de xDrop ou y coller des fichiers.
+
+Votre navigateur crée un ZIP par dossier avant l’envoi. Chaque ZIP conserve l’arborescence et compte pour un seul fichier. Pour inclure les dossiers vides, utilisez le glisser-déposer.
 
 Après l’envoi, vous avez une heure pour récupérer vos fichiers sur n’importe quel appareil avec un code à 6 caractères (par exemple `K7M-4XP`). Vous pouvez le saisir en minuscules et sans tiret.
 

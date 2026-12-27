@@ -38,7 +38,15 @@ export default function Index({ maxFiles }: { maxFiles: number }) {
     }
 
     return (
-        <FilePicker.Root onFiles={addFiles} disabled={upload.processing}>
+        <FilePicker.Root
+            onFiles={addFiles}
+            disabled={upload.processing}
+            onError={(message) => {
+                upload.clearErrors();
+                upload.setError('files', message);
+                setPanel('edit');
+            }}
+        >
             {panel === 'edit' ? (
                 <UploadForm maxFiles={maxFiles} form={upload} onReset={reset} />
             ) : (
