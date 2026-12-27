@@ -13,34 +13,40 @@ import { UploadResult } from '@/components/upload-result';
 
 export default function Index({ maxFiles }: { maxFiles: number }) {
     const landscape = useLandscape();
-    const { code } = usePage().flash;
+    const { url, flash } = usePage();
     const upload = useForm<UploadData>(() => ({ files: [], message: '' }));
-    const [editing, setEditing] = useState(false);
+    const [panel, setPanel] = useState<'send' | 'receive' | 'edit'>(() =>
+        new URL(url, location.origin).searchParams.get('tab') === 'receive' ? 'receive' : 'send',
+    );
 
     function reset() {
         landscape.reset();
         upload.resetAndClearErrors();
-        setEditing(false);
+        setPanel('send');
 
-        if (typeof code === 'string') router.flash('code', null);
+        if (typeof flash.code === 'string') router.flash('code', null);
     }
 
     function addFiles(files: File[]) {
         upload.clearErrors();
         upload.setData((current) => ({ ...current, files: [...current.files, ...files] }));
-        setEditing(true);
+        setPanel('edit');
     }
 
-    if (typeof code === 'string') {
-        return <UploadResult code={code} data={upload.data} onReset={reset} />;
+    if (typeof flash.code === 'string') {
+        return <UploadResult code={flash.code} data={upload.data} onReset={reset} />;
     }
 
     return (
         <FilePicker.Root onFiles={addFiles} disabled={upload.processing}>
-            {editing ? (
+            {panel === 'edit' ? (
                 <UploadForm maxFiles={maxFiles} form={upload} onReset={reset} />
             ) : (
-                <Tabs.Root defaultValue="send" className="min-h-104 gap-0 md:min-h-112">
+                <Tabs.Root
+                    value={panel}
+                    onValueChange={setPanel}
+                    className="min-h-104 gap-0 md:min-h-112"
+                >
                     <Tabs.List className="w-full" aria-label="Transfert">
                         <Tabs.Indicator />
                         <Tabs.Trigger value="send">
@@ -62,7 +68,7 @@ export default function Index({ maxFiles }: { maxFiles: number }) {
                             variant="ghost"
                             size="lg"
                             className="mt-2"
-                            onClick={() => setEditing(true)}
+                            onClick={() => setPanel('edit')}
                         >
                             <Icon icon={Edit02Icon} />
                             Écrire un message

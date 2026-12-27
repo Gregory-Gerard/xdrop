@@ -21,6 +21,31 @@ class TransferTest extends TestCase
         );
     }
 
+    public function test_unknown_routes_show_the_generic_404_page(): void
+    {
+        $this->get('/retrieve/ABC-234/unknown')->assertNotFound()->assertInertia(fn (Assert $page) => $page
+            ->component('not-found')
+            ->where('home', url('/'))
+            ->where('resource', 'page')
+        );
+    }
+
+    public function test_missing_transfers_and_downloads_show_the_transfer_404_page(): void
+    {
+        foreach (['/retrieve/ABC-234', '/retrieve/ABC-234/download/1'] as $path) {
+            $this->get($path)->assertNotFound()->assertInertia(fn (Assert $page) => $page
+                ->component('not-found')
+                ->where('resource', 'transfer')
+            );
+        }
+    }
+
+    public function test_api_and_json_requests_return_a_json_404(): void
+    {
+        $this->get('/api/unknown')->assertNotFound()->assertJsonStructure(['message']);
+        $this->getJson('/retrieve/ABC-234')->assertNotFound()->assertJsonStructure(['message']);
+    }
+
     public function test_inertia_retrieves_the_message_with_the_flashed_code(): void
     {
         $response = $this->post('/upload', ['message' => 'Bonjour'], ['X-Inertia' => 'true']);

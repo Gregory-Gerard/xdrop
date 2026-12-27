@@ -72,7 +72,7 @@ Route::get('/retrieve/{code}', function (string $code) {
             'url' => url("retrieve/{$code}/download/{$file->id}"),
         ]),
     ]);
-})->middleware('throttle:retrieve');
+})->middleware('throttle:retrieve')->name('retrieve');
 
 Route::get('/retrieve/{code}/download/{id}', function (string $code, int $id) {
     $file = Transfer::where('code', Transfer::formatCode($code))->findOrFail($id);
@@ -87,4 +87,4 @@ Route::get('/retrieve/{code}/download/{id}', function (string $code, int $id) {
             ]
         )
     );
-})->middleware('throttle:download');
+})->middleware('throttle:download')->name('download');

@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 0 440 174">
+    <defs>
+        <linearGradient id="face" x1="25%" x2="57%" y2="100%">
+            <stop stop-color="#a8e1ff"/>
+            <stop offset=".37" stop-color="#68b8ff"/>
+            <stop offset=".85" stop-color="#3986fc"/>
+            <stop offset="1" stop-color="#326bf0"/>
+        </linearGradient>
+        <linearGradient id="edge" x2="0" y2="1">
+            <stop stop-color="#81c6ff"/>
+            <stop offset="1" stop-color="#2756d6"/>
+        </linearGradient>
+        <linearGradient id="shine" x2="0" y2="1">
+            <stop stop-color="#ffffff" stop-opacity=".87"/>
+            <stop offset=".8" stop-color="#fcffff" stop-opacity=".08"/>
+        </linearGradient>
+        <radialGradient id="shadow">
+            <stop stop-color="#438ef7" stop-opacity=".26"/>
+            <stop offset="1" stop-color="#438ef7" stop-opacity="0"/>
+        </radialGradient>
+        <path id="shape" fill-rule="evenodd" d="M56 0H63 Q76 0 76 13V58H80 Q90 58 90 69T80 80H76V89Q76 101 63 101T50 89V80H13Q1 80 1 68Q1 61 6 54L39 10Q46 0 56 0ZM51 27L29 58H51Z"/>
+        <g id="four">
+            <use href="#shape" fill="url(#edge)" y="4"/>
+            <use href="#shape" fill="url(#edge)" y="2"/>
+            <use href="#shape" fill="url(#face)" stroke="url(#shine)" stroke-width="1.8"/>
+        </g>
+    </defs>
+    <path d="M-40 105C19 146 42 13 111 33C138 41 125 64 110 52S143 15 179 82S296 181 400 69" fill="none" stroke="#90c2ff" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 7"/>
+    <ellipse cx="70" cy="147" rx="50" ry="10" fill="url(#shadow)"/>
+    <ellipse cx="290" cy="147" rx="50" ry="10" fill="url(#shadow)"/>
+    <ellipse cx="180" cy="152" rx="52" ry="9" fill="url(#shadow)"/>
+    <use href="#four" transform="translate(21 34) rotate(-5 45 50)"/>
+    <use href="#four" transform="translate(246 34) rotate(5 45 50)"/>
+</svg>
