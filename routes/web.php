@@ -56,7 +56,7 @@ Route::post('/upload', function (Request $request) {
     Inertia::flash('code', $code);
 
     return to_route('home');
-})->middleware('throttle:5,1');
+})->middleware('throttle:upload');
 
 Route::get('/retrieve/{code}', function (string $code) {
     $transfer = Transfer::where('code', $code)->orderBy('type', 'desc');
@@ -75,7 +75,7 @@ Route::get('/retrieve/{code}', function (string $code) {
             'url' => url("retrieve/{$code}/download/{$file->id}"),
         ]),
     ]);
-})->middleware('throttle');
+})->middleware('throttle:retrieve');
 
 Route::get('/retrieve/{code}/download/{id}', function (string $code, int $id) {
     $file = Transfer::where('code', $code)->where('id', $id)->firstOrFail();
@@ -90,4 +90,4 @@ Route::get('/retrieve/{code}/download/{id}', function (string $code, int $id) {
             ]
         )
     );
-});
+})->middleware('throttle:download');

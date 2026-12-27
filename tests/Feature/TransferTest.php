@@ -118,9 +118,49 @@ class TransferTest extends TestCase
         $this->from('/')->post('/upload')->assertRedirect('/')->assertSessionHasErrors('message');
     }
 
-    public function test_unknown_code_returns_404(): void
+    public function test_uploads_are_limited_to_five_per_minute_per_ip(): void
     {
-        $this->get('/retrieve/1234')->assertNotFound();
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/upload', ['message' => 'Bonjour'])->assertRedirect('/');
+        }
+
+        $this->post('/upload', ['message' => 'Bonjour'])->assertTooManyRequests();
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.1'])
+            ->post('/upload', ['message' => 'Bonjour'])->assertRedirect('/');
+    }
+
+    public function test_only_unknown_codes_count_toward_the_retrieval_limit_per_ip(): void
+    {
+        $this->freezeTime();
+        $code = $this->upload(['message' => 'Bonjour']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->get("/retrieve/{$code}")->assertOk();
+            $this->get("/retrieve/000{$i}")->assertNotFound();
+        }
+
+        $this->get("/retrieve/{$code}")->assertTooManyRequests()->assertHeader('Retry-After', '60');
+        $this->post('/upload', ['message' => 'Merci'])->assertRedirect('/');
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.1'])->get("/retrieve/{$code}")->assertOk();
+
+        $this->travel(1)->minute();
+        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])->get("/retrieve/{$code}")->assertOk();
+    }
+
+    public function test_downloads_have_their_own_limit_per_ip(): void
+    {
+        Storage::fake();
+        $code = $this->upload(['files' => [UploadedFile::fake()->create('notes.txt')]]);
+        $download = "/retrieve/{$code}/download/".Transfer::sole()->id;
+
+        for ($i = 0; $i < 60; $i++) {
+            $this->get($download)->assertRedirect();
+        }
+
+        $this->get($download)->assertTooManyRequests();
+        $this->get("/retrieve/{$code}")->assertOk();
+        $this->post('/upload', ['message' => 'Merci'])->assertRedirect('/');
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.1'])->get($download)->assertRedirect();
     }
 
     private function upload(array $data): int
