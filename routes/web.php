@@ -25,11 +25,7 @@ Route::post('/upload', function (Request $request) {
         'files.*.uploaded' => 'Échec de l’envoi du fichier. Réessayez.',
     ]);
 
-    $otherTransfers = Transfer::all();
-
-    do {
-        $code = mt_rand(1000, 9999);
-    } while ($otherTransfers->contains('code', $code));
+    $code = Transfer::generateCode();
 
     if ($request->has('files') && $request->file('files')) {
         foreach ($request->file('files') as $file) {
@@ -59,6 +55,7 @@ Route::post('/upload', function (Request $request) {
 })->middleware('throttle:upload');
 
 Route::get('/retrieve/{code}', function (string $code) {
+    $code = Transfer::formatCode($code);
     $transfer = Transfer::where('code', $code)->orderBy('type', 'desc');
 
     if (! $transfer->exists()) {
@@ -78,7 +75,7 @@ Route::get('/retrieve/{code}', function (string $code) {
 })->middleware('throttle:retrieve');
 
 Route::get('/retrieve/{code}/download/{id}', function (string $code, int $id) {
-    $file = Transfer::where('code', $code)->where('id', $id)->firstOrFail();
+    $file = Transfer::where('code', Transfer::formatCode($code))->findOrFail($id);
 
     return response()->redirectTo(
         Storage::temporaryUrl(

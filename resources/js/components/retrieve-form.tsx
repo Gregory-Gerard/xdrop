@@ -1,7 +1,7 @@
 import { Download01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { router } from '@inertiajs/react';
-import { REGEXP_ONLY_DIGITS } from 'input-otp';
+import { REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp';
 import { useState, type SubmitEvent } from 'react';
 
 import * as Transfer from '@/components/transfer';
@@ -16,21 +16,26 @@ export function RetrieveForm() {
     const [retrieving, setRetrieving] = useState(false);
 
     function updateCode(value: string) {
-        setCode(value);
+        setCode(value.toUpperCase());
         setError('');
     }
 
     function submit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (code.length !== 4) {
-            setError('Saisissez les 4 chiffres du code.');
+        if (code.length !== 6) {
+            setError('Saisissez les 6 caractères du code.');
+            return;
+        }
+
+        if (/[01IO]/.test(code)) {
+            setError('Les codes ne contiennent ni 0, ni 1, ni I, ni O.');
             return;
         }
 
         setError('');
         router.get(
-            `retrieve/${code}`,
+            `retrieve/${code.slice(0, 3)}-${code.slice(3)}`,
             {},
             {
                 onStart: () => setRetrieving(true),
@@ -59,32 +64,33 @@ export function RetrieveForm() {
             <HugeiconsIcon className="mx-auto text-primary" icon={Download01Icon} size={44} />
             <div>
                 <Card.Title>Entrez votre code</Card.Title>
-                <p className="mt-2 text-muted-foreground">
-                    Un code à quatre chiffres, valable une heure.
-                </p>
+                <p className="mt-2 text-muted-foreground">6 caractères · Valable 1 h</p>
             </div>
             <InputOTP.Root
-                maxLength={4}
-                pattern={REGEXP_ONLY_DIGITS}
-                aria-label="Code à 4 chiffres"
+                maxLength={6}
+                inputMode="text"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                pattern={REGEXP_ONLY_DIGITS_AND_CHARS}
+                aria-label="Code à 6 caractères"
+                containerClassName="my-2 w-full"
                 disabled={retrieving}
                 value={code}
                 onChange={updateCode}
                 onPasteCapture={(event) => {
-                    const value = event.clipboardData.getData('text').trim();
-
-                    if (!/^\d{4}$/.test(value)) return;
+                    const value = event.clipboardData.getData('text').replace(/[\s-]/g, '');
 
                     event.preventDefault();
                     event.stopPropagation();
-                    updateCode(value);
+
+                    if (/^[a-z0-9]{6}$/i.test(value)) updateCode(value);
                 }}
             >
-                <InputOTP.Group className="mx-auto my-2 gap-2">
-                    {[0, 1, 2, 3].map((index) => (
+                <Transfer.Code>
+                    {[0, 1, 2, 3, 4, 5].map((index) => (
                         <InputOTP.Slot key={index} index={index} />
                     ))}
-                </InputOTP.Group>
+                </Transfer.Code>
             </InputOTP.Root>
             <Button
                 type="submit"

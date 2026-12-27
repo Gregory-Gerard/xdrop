@@ -22,7 +22,7 @@ export default function Index({ maxFiles }: { maxFiles: number }) {
         upload.resetAndClearErrors();
         setEditing(false);
 
-        if (typeof code === 'number') router.flash('code', null);
+        if (typeof code === 'string') router.flash('code', null);
     }
 
     function addFiles(files: File[]) {
@@ -31,7 +31,7 @@ export default function Index({ maxFiles }: { maxFiles: number }) {
         setEditing(true);
     }
 
-    if (typeof code === 'number') {
+    if (typeof code === 'string') {
         return <UploadResult code={code} data={upload.data} onReset={reset} />;
     }
 

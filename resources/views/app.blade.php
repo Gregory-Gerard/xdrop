@@ -14,9 +14,9 @@
             $image = asset('images/social-transfer.jpg');
             $imageAlt = 'Un transfert vous attend.';
         } else {
-            $description = 'Partagez vos fichiers et messages avec un code à 4 chiffres, sans inscription ni publicité.';
+            $description = 'Partagez vos fichiers et messages avec un code à 6 caractères, sans inscription ni publicité.';
             $image = asset('images/social-home.jpg');
-            $imageAlt = 'Partagez vos fichiers en 4 chiffres.';
+            $imageAlt = 'Partagez vos fichiers avec un code.';
         }
     @endphp
 

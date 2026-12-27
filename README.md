@@ -14,7 +14,7 @@ Il suffit d'envoyer des fichiers :
 - en glissant des fichiers sur la fenêtre de xDrop,
 - en collant des fichiers (des screenshots par exemple, avec `ctrl+v`)
 
-Une fois vos fichiers envoyés, grâce à un code à 4 chiffres généré, il est possible de récupérer les fichiers sur n'importe quel appareil dans une fenêtre de temps d'1 heure.
+Après l’envoi, vous avez une heure pour récupérer vos fichiers sur n’importe quel appareil avec un code à 6 caractères (par exemple `K7M-4XP`). Vous pouvez le saisir en minuscules et sans tiret.
 
 ## Mais encore ?
 

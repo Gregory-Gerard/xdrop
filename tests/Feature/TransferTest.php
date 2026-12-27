@@ -24,7 +24,7 @@ class TransferTest extends TestCase
     public function test_inertia_retrieves_the_message_with_the_flashed_code(): void
     {
         $response = $this->post('/upload', ['message' => 'Bonjour'], ['X-Inertia' => 'true']);
-        $code = (int) Transfer::sole()->code;
+        $code = Transfer::sole()->code;
         $response->assertRedirect('/')->assertInertiaFlash('code', $code);
 
         $home = $this->get('/')->assertInertia(fn (Assert $page) => $page
@@ -43,17 +43,20 @@ class TransferTest extends TestCase
             ->assertJsonPath('props.files', []);
     }
 
-    public function test_message_is_encrypted_and_retrievable_by_its_four_digit_code(): void
+    public function test_message_is_encrypted_and_retrievable_with_or_without_the_hyphen(): void
     {
         $message = 'Bonjour <xDrop>';
         $code = $this->upload(['message' => $message]);
 
-        $this->assertMatchesRegularExpression('/^[1-9][0-9]{3}$/', (string) $code);
+        $this->assertMatchesRegularExpression('/^[2-9A-HJ-NP-Z]{3}-[2-9A-HJ-NP-Z]{3}$/', $code);
         $this->assertDatabaseMissing('transfers', ['content' => $message]);
-        $this->get("/retrieve/{$code}")->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->component('retrieve')
-            ->where('message', $message)
-        );
+
+        foreach ([$code, strtolower(str_replace('-', '', $code))] as $input) {
+            $this->get("/retrieve/{$input}")->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->component('retrieve')
+                ->where('message', $message)
+            );
+        }
     }
 
     public function test_uploaded_file_has_a_temporary_download_link(): void
@@ -136,7 +139,7 @@ class TransferTest extends TestCase
 
         for ($i = 0; $i < 5; $i++) {
             $this->get("/retrieve/{$code}")->assertOk();
-            $this->get("/retrieve/000{$i}")->assertNotFound();
+            $this->get("/retrieve/ABC-00{$i}")->assertNotFound();
         }
 
         $this->get("/retrieve/{$code}")->assertTooManyRequests()->assertHeader('Retry-After', '60');
@@ -163,7 +166,7 @@ class TransferTest extends TestCase
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.1'])->get($download)->assertRedirect();
     }
 
-    private function upload(array $data): int
+    private function upload(array $data): string
     {
         $this->post('/upload', $data)->assertRedirect('/');
 

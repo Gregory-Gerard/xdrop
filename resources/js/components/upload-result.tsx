@@ -17,7 +17,7 @@ export function UploadResult({
     data,
     onReset,
 }: {
-    code: number;
+    code: string;
     data: UploadData;
     onReset: () => void;
 }) {
@@ -37,20 +37,20 @@ export function UploadResult({
                 href={url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex justify-center gap-2 rounded-2xl hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                className="rounded-xl hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                 aria-label={'Ouvrir le transfert ' + code}
             >
-                {String(code)
-                    .split('')
-                    .map((digit, i) => (
-                        <InputOTP.Digit
+                <Transfer.Code>
+                    {Array.from(code.replace('-', ''), (character, i) => (
+                        <InputOTP.Cell
                             className="motion-safe:animate-in motion-safe:duration-400 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-2"
                             key={i}
                             style={{ animationDelay: i * 65 + 'ms' }}
                         >
-                            {digit}
-                        </InputOTP.Digit>
+                            {character}
+                        </InputOTP.Cell>
                     ))}
+                </Transfer.Code>
             </Link>
             {(files.length > 0 || message) && (
                 <Collapsible.Root>
@@ -74,7 +74,7 @@ export function UploadResult({
                 </Collapsible.Root>
             )}
             {clipboard.error && <Alert.Root variant="destructive">{clipboard.error}</Alert.Root>}
-            <CopyButton clipboard={clipboard} text={String(code)} copiedLabel="Code copié">
+            <CopyButton clipboard={clipboard} text={code} copiedLabel="Code copié">
                 Copier le code
             </CopyButton>
             <div className="flex flex-wrap justify-center">

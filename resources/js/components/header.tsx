@@ -49,8 +49,8 @@ function Help() {
                     seul.
                 </p>
                 <p>
-                    Partagez le lien ou le code à quatre chiffres. Pour utiliser le code, ouvrez «
-                    Recevoir » sur l’autre appareil dans l’heure qui suit.
+                    Partagez le lien ou le code à 6 caractères. Sur l’autre appareil, ouvrez «
+                    Recevoir » et saisissez le code dans l’heure qui suit.
                 </p>
             </Dialog.Description>
             <a

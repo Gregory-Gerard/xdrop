@@ -47,11 +47,11 @@ function InputOTPSlot({
     const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {};
 
     return (
-        <InputOTPDigit
+        <InputOTPCell
             data-slot="input-otp-slot"
             data-active={isActive}
             className={cn(
-                'relative border border-transparent outline-none empty:before:h-0.5 empty:before:w-3 empty:before:bg-slate-400 aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:bg-white data-[active=true]:ring-2 data-[active=true]:ring-ring/30 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 motion-safe:transition-all dark:bg-input/30 dark:data-[active=true]:aria-invalid:ring-destructive/40',
+                'relative border border-transparent outline-none aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:bg-white data-[active=true]:ring-2 data-[active=true]:ring-ring/30 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 motion-safe:transition-all dark:bg-input/30 dark:data-[active=true]:aria-invalid:ring-destructive/40',
                 className,
             )}
             {...props}
@@ -62,15 +62,15 @@ function InputOTPSlot({
                     <div className="h-4 w-px bg-foreground duration-1000 motion-safe:animate-caret-blink" />
                 </div>
             )}
-        </InputOTPDigit>
+        </InputOTPCell>
     );
 }
 
-function InputOTPDigit({ className, ...props }: ComponentProps<'div'>) {
+function InputOTPCell({ className, ...props }: ComponentProps<'div'>) {
     return (
         <div
             className={cn(
-                'grid h-17 w-[clamp(46px,14vw,56px)] place-items-center rounded-2xl bg-muted font-heading text-3xl leading-none font-bold tabular-nums',
+                'grid h-14 min-w-0 flex-1 place-items-center rounded-xl bg-muted font-heading text-2xl leading-none font-bold tabular-nums sm:h-16 sm:text-3xl',
                 className,
             )}
             {...props}
@@ -78,4 +78,4 @@ function InputOTPDigit({ className, ...props }: ComponentProps<'div'>) {
     );
 }
 
-export { InputOTP as Root, InputOTPGroup as Group, InputOTPSlot as Slot, InputOTPDigit as Digit };
+export { InputOTP as Root, InputOTPGroup as Group, InputOTPSlot as Slot, InputOTPCell as Cell };

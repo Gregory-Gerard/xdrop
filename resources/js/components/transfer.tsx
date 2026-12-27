@@ -2,6 +2,8 @@ import { cva } from 'class-variance-authority';
 import { cn } from 'cn';
 import { Children, useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 
+import * as InputOTP from '@/components/ui/input-otp';
+
 export type Attachment = { name: string; size: number | null };
 
 export function Form({ className, ...props }: ComponentProps<'form'>) {
@@ -21,6 +23,20 @@ export function Status({ className, ...props }: ComponentProps<'section'>) {
             className={cn(panelVariants({ variant: 'status' }), className)}
             {...props}
         />
+    );
+}
+
+export function Code({ children }: { children: ReactNode }) {
+    const cells = Children.toArray(children);
+
+    return (
+        <InputOTP.Group className="w-full gap-1 sm:gap-1.5">
+            {cells.slice(0, 3)}
+            <span aria-hidden="true" className="text-2xl font-bold text-muted-foreground">
+                -
+            </span>
+            {cells.slice(3)}
+        </InputOTP.Group>
     );
 }
 
