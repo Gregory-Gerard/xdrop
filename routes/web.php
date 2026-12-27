@@ -4,11 +4,18 @@ use App\Models\Transfer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Vite;
 use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('index', [
     'maxFiles' => (int) ini_get('max_file_uploads'),
 ]))->name('home');
+
+Route::get('/archives/worker.js', function () {
+    $module = json_encode(Vite::asset('resources/js/archive-worker.ts'), JSON_THROW_ON_ERROR);
+
+    return response("import {$module};", 200, ['Content-Type' => 'text/javascript']);
+})->name('archive.worker');
 
 Route::post('/upload', function (Request $request) {
     $fileCount = $request->integer('file_count');
@@ -65,6 +72,7 @@ Route::get('/retrieve/{code}', function (string $code) {
     $transfer = $transfer->get();
 
     return Inertia::render('retrieve', [
+        'archiveWorkerUrl' => route('archive.worker'),
         'message' => $transfer->firstWhere('type', 'message')?->content,
         'files' => $transfer->where('type', 'file')->values()->map(fn (Transfer $file) => [
             'name' => $file->original_name,

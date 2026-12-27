@@ -3,20 +3,25 @@ import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { Link } from '@inertiajs/react';
 
 import { CopyButton } from '@/components/copy-button';
+import { DownloadAllButton } from '@/components/download-all-button';
 import * as Transfer from '@/components/transfer';
 import * as Alert from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import * as Card from '@/components/ui/card';
 import { useClipboard } from '@/hooks/use-clipboard';
+import type { DownloadFile } from '@/lib/archive';
 
 type RetrieveProps = {
     home: string;
+    archiveWorkerUrl: string;
     message: string | null;
-    files: (Transfer.Attachment & { url: string })[];
+    files: DownloadFile[];
 };
 
-export default function Retrieve({ message, files, home }: RetrieveProps) {
+export default function Retrieve({ message, files, home, archiveWorkerUrl }: RetrieveProps) {
     const clipboard = useClipboard();
+    const canDownloadAll =
+        files.length > 1 && 'serviceWorker' in navigator && 'BroadcastChannel' in window;
 
     return (
         <Transfer.Status>
@@ -44,9 +49,19 @@ export default function Retrieve({ message, files, home }: RetrieveProps) {
                     </Transfer.Item>
                 ))}
             </Transfer.Contents>
+            {canDownloadAll && <DownloadAllButton files={files} workerUrl={archiveWorkerUrl} />}
             {clipboard.error && <Alert.Root variant="destructive">{clipboard.error}</Alert.Root>}
             {message && (
-                <CopyButton clipboard={clipboard} text={message} copiedLabel="Message copié">
+                <CopyButton
+                    clipboard={clipboard}
+                    text={message}
+                    copiedLabel="Message copié"
+                    render={
+                        canDownloadAll ? (
+                            <Button variant="secondary" size="lg" className="rounded-xl" />
+                        ) : undefined
+                    }
+                >
                     Copier le message
                 </CopyButton>
             )}
