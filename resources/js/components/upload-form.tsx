@@ -1,10 +1,7 @@
 import { Cancel01Icon, Sent02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
-import type { InertiaFormProps } from '@inertiajs/react';
-import type { SubmitEvent } from 'react';
 
 import * as FilePicker from '@/components/file-picker';
-import { useLandscape } from '@/components/landscape';
 import * as Transfer from '@/components/transfer';
 import * as Alert from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -12,54 +9,24 @@ import * as Card from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import * as Progress from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
-
-export type UploadData = { files: File[]; message: string };
+import type { useUpload } from '@/hooks/use-upload';
 
 export function UploadForm({
-    form,
+    upload,
     onReset,
     maxFiles,
 }: {
-    form: InertiaFormProps<UploadData>;
+    upload: ReturnType<typeof useUpload>;
     onReset: () => void;
     maxFiles: number;
 }) {
-    const landscape = useLandscape();
+    const { form, paused, submit, cancel } = upload;
     const { files, message } = form.data;
     const excessFiles = files.length - maxFiles;
     const error = Object.values(form.errors)[0];
 
-    function submit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        form.clearErrors();
-        form.transform((data) => ({ ...data, file_count: data.files.length }));
-
-        form.post('upload', {
-            showProgress: false,
-            onStart: landscape.send,
-            onCancel: landscape.reset,
-            onError: landscape.reset,
-            onHttpException({ status }) {
-                landscape.reset();
-                if (status === 413) form.setError('files', 'Le transfert est trop volumineux.');
-                else if (status === 429)
-                    form.setError('message', 'Vous avez atteint la limite de 5 envois par minute.');
-                else form.setError('message', uploadError);
-
-                return false;
-            },
-            onNetworkError() {
-                landscape.reset();
-                form.setError('message', uploadError);
-
-                return false;
-            },
-        });
-    }
-
-    if (form.processing) {
-        const progress = Math.floor((form.progress?.progress ?? 0) * 100);
+    if (upload.processing) {
+        const progress = upload.progress ?? 0;
         const uploading = files.length > 0 && progress < 100;
 
         return (
@@ -78,10 +45,21 @@ export function UploadForm({
                         <Progress.Value className="grid size-full place-items-center rounded-full bg-white font-heading text-2xl font-bold text-foreground" />
                     </Progress.Root>
                 )}
-                <Card.Title>{uploading ? 'Envoi en cours' : 'Traitement en cours'}</Card.Title>
+                <Card.Title>
+                    {paused
+                        ? 'Envoi en pause'
+                        : uploading
+                          ? 'Envoi en cours'
+                          : 'Traitement en cours'}
+                </Card.Title>
                 <Transfer.Contents files={files} message={message.trim()} />
-                {uploading && (
-                    <Button variant="ghost" size="lg" className="self-center" onClick={form.cancel}>
+                {paused && (
+                    <Button size="xl" onClick={submit}>
+                        Reprendre
+                    </Button>
+                )}
+                {(uploading || paused) && (
+                    <Button variant="ghost" size="lg" className="self-center" onClick={cancel}>
                         Annuler
                     </Button>
                 )}
@@ -90,7 +68,12 @@ export function UploadForm({
     }
 
     return (
-        <Transfer.Form onSubmit={submit}>
+        <Transfer.Form
+            onSubmit={(event) => {
+                event.preventDefault();
+                void submit();
+            }}
+        >
             <div className="flex items-center justify-between gap-2 text-left">
                 <div>
                     <Card.Title>Votre envoi</Card.Title>
@@ -182,5 +165,3 @@ export function UploadForm({
 function focusMessage(textarea: HTMLTextAreaElement | null) {
     textarea?.focus();
 }
-
-const uploadError = 'Échec de l’envoi. Réessayez.';

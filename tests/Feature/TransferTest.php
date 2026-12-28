@@ -88,7 +88,7 @@ class TransferTest extends TestCase
     {
         $this->freezeTime();
         $disk = Storage::fake();
-        $file = UploadedFile::fake()->createWithContent('notes.txt', 'Hello');
+        $file = UploadedFile::fake()->createWithContent(' notes.txt', 'Hello');
 
         $code = $this->upload(['files' => [$file]]);
         $transfer = Transfer::where('code', $code)->sole();
@@ -97,7 +97,7 @@ class TransferTest extends TestCase
         $this->get("/retrieve/{$code}", ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('retrieve')
-                ->where('files.0', ['name' => 'notes.txt', 'size' => 5, 'url' => url($download)])
+                ->where('files.0', ['name' => ' notes.txt', 'size' => 5, 'url' => url($download)])
                 ->where('message', null)
             )
             ->assertDontSee($transfer->content);
@@ -127,18 +127,39 @@ class TransferTest extends TestCase
         $disk->assertDirectoryEmpty('files');
     }
 
-    public function test_incomplete_transfer_is_rejected_before_storage(): void
+    public function test_incomplete_transfer_is_not_published(): void
     {
         $disk = Storage::fake();
 
-        $this->from('/')->post('/upload', [
-            'file_count' => 2,
-            'files' => [UploadedFile::fake()->create('notes.txt')],
+        $upload = $this->postJson('/uploads', ['files' => [
+            ['name' => 'notes.txt', 'size' => 5],
+            ['name' => 'billets.txt', 'size' => 8],
+        ]])->assertSuccessful()->json();
+
+        $disk->put(parse_url($upload['urls'][0][0], PHP_URL_PATH), 'Hello');
+
+        $this->withCookie(config('session.cookie'), session()->getId());
+        $this->from('/')->post("/uploads/{$upload['id']}/complete", [
             'message' => 'Deux documents',
         ])->assertSessionHasErrors('files');
 
         $this->assertDatabaseCount('transfers', 0);
-        $disk->assertDirectoryEmpty('files');
+    }
+
+    public function test_retrying_completion_returns_the_same_code_until_the_transfer_expires(): void
+    {
+        Storage::fake();
+        $url = $this->uploadFiles([UploadedFile::fake()->createWithContent('notes.txt', 'Hello')]);
+
+        $this->from('/')->post($url)->assertRedirect('/');
+        $code = Transfer::sole()->code;
+        $this->post($url)->assertInertiaFlash('code', $code);
+        $this->assertDatabaseCount('transfers', 1);
+
+        $this->travel(61)->minutes();
+        $this->artisan('schedule:run')->assertSuccessful();
+
+        $this->post($url)->assertRedirect('/')->assertSessionHasErrors('files');
     }
 
     public function test_empty_upload_is_rejected(): void
@@ -193,8 +214,29 @@ class TransferTest extends TestCase
 
     private function upload(array $data): string
     {
-        $this->post('/upload', $data)->assertRedirect('/');
+        $url = isset($data['files']) ? $this->uploadFiles($data['files']) : '/upload';
+        unset($data['files']);
+
+        $this->post($url, $data)->assertRedirect('/')->assertSessionHasNoErrors();
 
         return $this->get('/')->inertiaPage()['flash']['code'];
+    }
+
+    private function uploadFiles(array $files): string
+    {
+        $upload = $this->postJson('/uploads', [
+            'files' => array_map(fn (UploadedFile $file) => [
+                'name' => $file->getClientOriginalName(),
+                'size' => $file->getSize(),
+            ], $files),
+        ])->assertSuccessful()->json();
+
+        foreach ($files as $index => $file) {
+            Storage::put(parse_url($upload['urls'][$index][0], PHP_URL_PATH), $file->get());
+        }
+
+        $this->withCookie(config('session.cookie'), session()->getId());
+
+        return "/uploads/{$upload['id']}/complete";
     }
 }

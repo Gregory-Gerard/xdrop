@@ -1,6 +1,6 @@
 import { ArrowDown02Icon, ArrowUp02Icon, Edit02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
-import { router, useForm, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 import * as FilePicker from '@/components/file-picker';
@@ -8,33 +8,35 @@ import { useLandscape } from '@/components/landscape';
 import { RetrieveForm } from '@/components/retrieve-form';
 import { Button } from '@/components/ui/button';
 import * as Tabs from '@/components/ui/tabs';
-import { UploadForm, type UploadData } from '@/components/upload-form';
+import { UploadForm } from '@/components/upload-form';
 import { UploadResult } from '@/components/upload-result';
+import { useUpload } from '@/hooks/use-upload';
 
 export default function Index({ maxFiles }: { maxFiles: number }) {
     const landscape = useLandscape();
     const { url, flash } = usePage();
-    const upload = useForm<UploadData>(() => ({ files: [], message: '' }));
+    const upload = useUpload();
+    const { form } = upload;
     const [panel, setPanel] = useState<'send' | 'receive' | 'edit'>(() =>
         new URL(url, location.origin).searchParams.get('tab') === 'receive' ? 'receive' : 'send',
     );
 
     function reset() {
         landscape.reset();
-        upload.resetAndClearErrors();
+        form.resetAndClearErrors();
         setPanel('send');
 
         if (typeof flash.code === 'string') router.flash('code', null);
     }
 
     function addFiles(files: File[]) {
-        upload.clearErrors();
-        upload.setData((current) => ({ ...current, files: [...current.files, ...files] }));
+        form.clearErrors();
+        form.setData((current) => ({ ...current, files: [...current.files, ...files] }));
         setPanel('edit');
     }
 
     if (typeof flash.code === 'string') {
-        return <UploadResult code={flash.code} data={upload.data} onReset={reset} />;
+        return <UploadResult code={flash.code} data={form.data} onReset={reset} />;
     }
 
     return (
@@ -42,13 +44,13 @@ export default function Index({ maxFiles }: { maxFiles: number }) {
             onFiles={addFiles}
             disabled={upload.processing}
             onError={(message) => {
-                upload.clearErrors();
-                upload.setError('files', message);
+                form.clearErrors();
+                form.setError('files', message);
                 setPanel('edit');
             }}
         >
             {panel === 'edit' ? (
-                <UploadForm maxFiles={maxFiles} form={upload} onReset={reset} />
+                <UploadForm maxFiles={maxFiles} upload={upload} onReset={reset} />
             ) : (
                 <Tabs.Root
                     value={panel}

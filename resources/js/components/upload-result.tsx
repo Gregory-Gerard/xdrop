@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import * as Card from '@/components/ui/card';
 import * as Collapsible from '@/components/ui/collapsible';
 import * as InputOTP from '@/components/ui/input-otp';
-import type { UploadData } from '@/components/upload-form';
 import { useClipboard } from '@/hooks/use-clipboard';
+import type { UploadData } from '@/hooks/use-upload';
 
 export function UploadResult({
     code,

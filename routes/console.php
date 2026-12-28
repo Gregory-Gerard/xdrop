@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Transfer;
+use App\Services\UploadStorage;
 use Carbon\Carbon;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -20,3 +21,5 @@ Schedule::call(function () {
     Storage::delete($oldFiles->get()->pluck('content')->all());
     $oldFiles->delete();
 })->everyMinute();
+
+Schedule::call(fn (UploadStorage $storage) => $storage->prune())->everyFiveMinutes();

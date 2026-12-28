@@ -18,9 +18,12 @@ class TransferController extends Controller
         ]);
     }
 
-    public function store(StoreTransferRequest $request, CreateTransfer $createTransfer): RedirectResponse
-    {
-        $code = $createTransfer->handle($request->file('files', []), $request->validated('message'));
+    public function store(
+        StoreTransferRequest $request,
+        CreateTransfer $createTransfer,
+        ?string $upload = null,
+    ): RedirectResponse {
+        $code = $createTransfer->handle($upload, $request->session()->getId(), $request->validated('message'));
 
         Inertia::flash('code', $code);
 

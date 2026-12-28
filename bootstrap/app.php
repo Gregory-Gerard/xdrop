@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [HandleInertiaRequests::class]);
+        $middleware->trimStrings(except: ['files.*.name']);
         $middleware->throttleApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {

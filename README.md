@@ -37,10 +37,12 @@ composer install
 ./vendor/bin/sail npm run build
 ```
 
-Ouvrez [xDrop](http://localhost:8000). Les fichiers restent sur le disque local. Sail limite les envois à 100 Mo par défaut. Pour tester la suppression automatique, lancez `./vendor/bin/sail artisan schedule:work`.
+Ouvrez [xDrop](http://localhost:8000). Par défaut, Sail stocke les fichiers en local. Lancez `./vendor/bin/sail artisan schedule:work` pour supprimer les transferts expirés et les envois abandonnés.
 
 Utilisez `./vendor/bin/sail npm run dev` pour le hot reload de React. Inertia relie les routes Laravel aux pages React dans `resources/js/pages/`. Le front utilise TypeScript, Tailwind et shadcn avec Base UI (preset `b1D0eCA4`).
 
-Le service worker de « Tout télécharger » nécessite HTTPS ou localhost. Sur S3, autorisez `GET` pour l’origine exacte de l’application dans les règles CORS du bucket. Le navigateur accède aux fichiers privés via des URL signées.
+Jusqu’à 50 Mo inclus, le navigateur envoie le fichier en un seul PUT signé. Au-delà, il le découpe en morceaux de 16 Mo. Il envoie jusqu’à trois requêtes en parallèle. En cas de coupure, laissez l’onglet ouvert. Seuls les morceaux manquants repartent au retour du réseau. Les URL d’envoi expirent après deux heures.
+
+Avec Scaleway, configurez le disque `s3` et `AWS_ENDPOINT`. Dans les règles CORS du bucket privé, autorisez `GET` et `PUT` pour l’origine exacte de l’application avec les en-têtes `Content-Type` et `X-Requested-With`. Le service worker de « Tout télécharger » nécessite HTTPS ou localhost.
 
 Avant une PR, vérifiez le typage, le lint et le formatage avec `./vendor/bin/sail npm run typecheck`, `./vendor/bin/sail npm run lint` et `./vendor/bin/sail npm run format:check`. Côté PHP, lancez `./vendor/bin/sail pint --test` et `./vendor/bin/sail test`. Arrêtez les conteneurs avec `./vendor/bin/sail down`.
